@@ -638,7 +638,7 @@ async function route(name,b,req){
 }
 
 /* ---- HTTP ---- */
-const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png']};
+const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png'],'/images/elytrum-hero.jpg':['public/images/elytrum-hero.jpg','image/jpeg'],'/images/elytrum-village.jpg':['public/images/elytrum-village.jpg','image/jpeg'],'/images/elytrum-cavern.jpg':['public/images/elytrum-cavern.jpg','image/jpeg']};
 const hdr={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Resource-Policy':'same-origin',
   'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
 http.createServer((req,res)=>{
@@ -676,7 +676,7 @@ http.createServer((req,res)=>{
     });return;
   }
   const f=files[url];if(!f){res.writeHead(404,hdr);return res.end('Not found')}
-  fs.readFile(path.join(DIR,f[0]),(err,d)=>{if(err){res.writeHead(500,hdr);return res.end('Нет файла '+f[0])}res.writeHead(200,{...hdr,...(f[0]==='index.html'?{'X-Robots-Tag':'all'}:{}),'Content-Type':f[1]});res.end(d)});
+  fs.readFile(path.join(DIR,f[0]),(err,d)=>{if(err){res.writeHead(500,hdr);return res.end('Нет файла '+f[0])}res.writeHead(200,{...hdr,...(f[0]==='index.html'?{'X-Robots-Tag':'all'}:{}),...(f[1].startsWith('image/')?{'Cache-Control':'public, max-age=86400'}:{}),'Content-Type':f[1]});res.end(d)});
 }).listen(PORT,process.env.HOST||'0.0.0.0');
 
 
