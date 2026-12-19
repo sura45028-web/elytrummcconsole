@@ -289,6 +289,11 @@ nav{display:flex;gap:2px}nav a{color:var(--mut);text-decoration:none;font-size:1
 .tag{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--s1)}
 h1{margin-top:18px;font-size:clamp(20px,5.6vw,42px);line-height:1.5;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin:16px auto 0;max-width:600px;line-height:1.7}
+.hero-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 0}
+.hero-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:700;transition:transform .2s,filter .2s}
+.hero-actions a:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.hero-actions .primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#101a32;box-shadow:0 10px 28px -14px var(--acc)}
+.hero-actions .secondary{background:var(--s1);border:1px solid var(--line);color:var(--txt)}
 .ny{display:flex;justify-content:center;gap:10px;margin:26px 0 0}
 .ny div{min-width:64px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 6px}
 .ny b{display:block;font-size:22px}.ny small{font-size:11px;color:var(--mut)}
@@ -306,6 +311,8 @@ h2{font-size:clamp(12px,3.3vw,16px);line-height:1.6;margin:54px 0 8px}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .feat div{padding:18px}.feat i{font-style:normal;font-size:26px}.feat h4{margin:10px 0 6px;font-size:15px}.feat p{color:var(--mut);font-size:13.5px;line-height:1.6}
 .nick label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+.nick .hint{font-size:12px;color:var(--mut);margin-top:7px;min-height:18px}
+.nick .hint.error{color:#ff8298}
 input{width:100%;max-width:440px;font:inherit;font-size:16px;color:var(--txt);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
 input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,212,255,.18)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
@@ -317,6 +324,7 @@ input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,212,255,.18)}
 .pr{font-size:32px;font-weight:700;position:relative}.pr small{font-size:16px;color:var(--mut);font-weight:500}
 .fv{color:var(--mut);font-size:14px;position:relative}
 .buy{position:relative;margin-top:auto;display:block;text-align:center;text-decoration:none;color:#0a1226;background:var(--c);font-weight:700;border-radius:12px;padding:13px}.buy:hover{filter:brightness(1.12)}
+.buy:focus-visible,.copy:focus-visible,.hero-actions a:focus-visible,nav a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .top{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:18px}
 .top .buy{margin:0;min-width:180px}.top .l{display:flex;flex-direction:column;gap:10px;position:relative}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:s}
@@ -335,7 +343,7 @@ details .in{padding:0 18px 16px;color:var(--mut);font-size:14px;line-height:1.65
 footer{text-align:center;color:var(--mut);font-size:13px;padding:40px 18px calc(34px + env(safe-area-inset-bottom));line-height:1.8}
 footer a{color:var(--acc);text-decoration:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--s2);border:1px solid var(--acc);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}.toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:600px){nav a:nth-child(n+4){display:none}.top{flex-direction:column;align-items:stretch}}
+@media(max-width:600px){header{flex-wrap:wrap;padding-left:14px;padding-right:14px}.logo{margin-right:auto}header nav{flex:1 0 100%;order:2;overflow-x:auto;scrollbar-width:none;white-space:nowrap;padding:2px 0 4px}header nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:9px 11px}.top{flex-direction:column;align-items:stretch}.hero{padding-top:34px}.hero-actions{display:grid;grid-template-columns:1fr;max-width:420px;margin:20px auto 0}.ips{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .root{-webkit-user-select:text;user-select:text}
 </style><div class="root" id="top"><canvas id="sn"></canvas>
@@ -346,7 +354,8 @@ footer a{color:var(--acc);text-decoration:none}
 <span class="tag">❄ Зимнее обновление · 2026–2027</span>
 <h1 class="px">ELYTRUM MC</h1>
 <p>Добро пожаловать на сервер ElytrumMC. Заходи, играй с друзьями и поддержи проект: любая привилегия выдаётся навсегда, без подписок и ограничений по сроку.</p>
-<div class="ny" id="ny"></div><div class="nyl" id="nyl"></div>
+<div class="hero-actions"><a class="primary" href="#" data-go="donate">Выбрать привилегию <span aria-hidden="true">→</span></a><a class="secondary" href="#" data-go="ips">Как подключиться</a></div>
+<div class="ny" id="ny" aria-label="Обратный отсчёт до Нового года" aria-live="off"></div><div class="nyl" id="nyl"></div>
 <div class="ips" id="ips">
 <div class="ip glass"><em>СНГ · SNG</em><b id="ip1">elytrummc.joinserver.ru</b><span>Для игроков из России и стран СНГ: меньше пинг.</span><button class="copy" data-ip="ip1" type="button">Копировать IP</button></div>
 <div class="ip glass"><em>ЕВРОПА · EU</em><b id="ip2">elytrummc.joinserver.xyz</b><span>Для игроков из Европы и остальных регионов.</span><button class="copy" data-ip="ip2" type="button">Копировать IP</button></div>
@@ -362,7 +371,7 @@ footer a{color:var(--acc);text-decoration:none}
 
 <section id="donate"><h2 class="px">ПРИВИЛЕГИИ</h2>
 <p class="sub">Все цены указаны в рублях, срок действия: навсегда.</p>
-<div class="nick"><label for="nick">Ваш игровой ник (попадёт в сообщение продавцу)</label><input id="nick" maxlength="16" placeholder="Например: Steve" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div class="nick"><label for="nick">Ваш игровой ник <span>(попадёт в сообщение продавцу)</span></label><input id="nick" maxlength="16" placeholder="Например: Steve" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickHint"><div class="hint" id="nickHint" aria-live="polite">Введите ник длиной 3–16 символов: латиница, цифры или _.</div></div>
 <div class="grid" id="grid"></div></section>
 
 <section id="how"><h2 class="px">КАК КУПИТЬ</h2>
@@ -1388,8 +1397,12 @@ RANKS.forEach(function(r,i){
 });
 function link(i){var r=RANKS[i],nick=Q('#nick').value.trim();
   return 'https://t.me/'+TG+'?text='+encodeURIComponent('Здравствуйте! Хочу купить донат '+r.n+' ('+r.p+'₽, навсегда) на ElytrumMC. Мой ник: '+nick)}
-grid.addEventListener('click',function(e){var a=e.target.closest('.buy');if(a)a.href=link(+a.dataset.i)});
-grid.addEventListener('touchstart',function(e){var a=e.target.closest('.buy');if(a)a.href=link(+a.dataset.i)},{passive:true});
+var nickInput=Q('#nick'),nickHint=Q('#nickHint');
+function validNick(){var ok=/^[A-Za-z0-9_]{3,16}$/.test(nickInput.value.trim());nickInput.setAttribute('aria-invalid',ok?'false':'true');
+  nickHint.textContent=ok?'Отлично — ник будет добавлен в сообщение продавцу.':'Укажите ник: 3–16 символов, латиница, цифры или _.';nickHint.classList.toggle('error',!ok);return ok}
+nickInput.addEventListener('input',function(){if(nickInput.value)validNick();else{nickInput.setAttribute('aria-invalid','false');nickHint.textContent='Введите ник длиной 3–16 символов: латиница, цифры или _.';nickHint.classList.remove('error')}});
+grid.addEventListener('click',function(e){var a=e.target.closest('.buy');if(!a)return;if(!validNick()){e.preventDefault();nickInput.focus();nickInput.scrollIntoView({behavior:'smooth',block:'center'});return}a.href=link(+a.dataset.i)});
+grid.addEventListener('touchstart',function(e){var a=e.target.closest('.buy');if(a&&/^[A-Za-z0-9_]{3,16}$/.test(nickInput.value.trim()))a.href=link(+a.dataset.i)},{passive:true});
 /* правила */
 function dur(t,ty){if(ty==='kick')return'кик';if(ty==='warn')return'предупреждение';var k=ty==='mute'?'мут':'бан';if(!t)return k+' навсегда';
   var m=/^(\d+)(m|h|d|w|mo|y)$/.exec(t);if(!m)return k+' '+t;var U={m:'мин',h:'ч',d:'дн',w:'нед',mo:'мес',y:'г'};return k+' '+m[1]+' '+U[m[2]]}
