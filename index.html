@@ -175,7 +175,7 @@ header{background:color-mix(in srgb,var(--s1) 62%,transparent);backdrop-filter:b
 nav{background:color-mix(in srgb,var(--s1) 55%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid color-mix(in srgb,var(--a) 18%,var(--line))}
 .tab{position:relative;display:flex;align-items:center;gap:10px;border:0;border-radius:10px;overflow:hidden}
 .tab::before{content:"•";width:22px;text-align:center;font-size:1.15em;opacity:.8}
-.tab[data-t=overview]::before{content:"◈"}.tab[data-t=terminal]::before{content:"▣"}.tab[data-t=players]::before{content:"☺"}.tab[data-t=anim]::before{content:"✧"}.tab[data-t=bans]::before{content:"⌕"}.tab[data-t=files]::before{content:"▤"}.tab[data-t=rcon]::before{content:"⚙"}.tab[data-t=users]::before{content:"♚"}.tab[data-t=style]::before{content:"✦"}
+.tab[data-t=overview]::before{content:"◈"}.tab[data-t=terminal]::before{content:"▣"}.tab[data-t=players]::before{content:"☺"}.tab[data-t=control]::before{content:"⌘"}.tab[data-t=anim]::before{content:"✧"}.tab[data-t=bans]::before{content:"⌕"}.tab[data-t=files]::before{content:"▤"}.tab[data-t=rcon]::before{content:"⚙"}.tab[data-t=users]::before{content:"♚"}.tab[data-t=style]::before{content:"✦"}
 .tab.on{background:linear-gradient(90deg,color-mix(in srgb,var(--a) 34%,transparent),color-mix(in srgb,var(--b) 10%,transparent));box-shadow:inset 3px 0 0 var(--a),0 0 24px -8px var(--a);color:#fff}
 .nav-group{display:flex;flex-direction:column;gap:5px;padding:4px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--a) 16%,var(--line))}
 .nav-group:last-child{border-bottom:0}.nav-label{padding:5px 12px;color:var(--mut);font:700 .68em var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
@@ -186,6 +186,10 @@ nav{background:color-mix(in srgb,var(--s1) 55%,transparent);backdrop-filter:blur
 .quick-actions{display:flex;flex-direction:column;gap:6px}.quick-action{width:100%;display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--bg) 27%,transparent);transition:background .2s,border-color .2s,transform .2s}
 .quick-action>span{grid-row:1/3;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;color:var(--a);background:color-mix(in srgb,var(--a) 13%,transparent)}.quick-action b{font-size:.8em;font-weight:600}.quick-action i{font-style:normal;color:var(--mut);font-size:.7em;line-height:1.5}.quick-action:hover{background:color-mix(in srgb,var(--a) 11%,var(--s2));border-color:color-mix(in srgb,var(--a) 35%,var(--line));transform:translateX(2px)}
 .quick-action:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.control-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 10px}.control-head h2{margin:6px 0;font-size:1.25em}.control-head p{max-width:700px;line-height:1.6}.control-eyebrow{font-size:.72em;letter-spacing:.16em;color:var(--b);font-weight:700}.control-mark{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 25%,var(--s2)),color-mix(in srgb,var(--b) 25%,var(--s2)));color:#fff;font-size:1.7em;box-shadow:0 12px 34px -18px var(--a)}
+.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.control-card{display:flex;flex-direction:column;gap:14px;min-width:0}.control-title{display:flex;align-items:center;gap:11px}.control-title>span{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a);font-size:1.2em}.control-title h3{font-size:.95em}.control-title p{font-size:.77em;color:var(--mut);margin-top:3px;line-height:1.5}.control-block{display:flex;flex-direction:column;gap:8px;padding-top:11px;border-top:1px solid var(--line)}.control-buttons{display:flex;flex-wrap:wrap;gap:7px}.control-buttons button{min-height:38px}.control-label{font-size:.82em;color:var(--mut);margin-bottom:-8px}.control-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.control-form input,.control-form select{min-width:0}.control-form select{width:auto}.whitelist-form{grid-template-columns:minmax(0,1.4fr) minmax(112px,.8fr) auto}.control-card textarea{width:100%;resize:vertical;min-height:78px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--txt);font:inherit;line-height:1.5}.control-card textarea:focus{border-color:var(--a);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)}.control-maint{grid-column:1/-1}
+.term-library{display:flex;flex-direction:column;gap:10px}.term-library-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.term-library-head b{font-size:.9em}.term-library-head p{font-size:.76em;color:var(--mut);margin-top:3px}.term-library-tools{display:flex;gap:8px;align-items:center}.term-library-tools input{width:min(260px,45vw)}.term-group{display:flex;flex-direction:column;gap:7px}.term-group-title{display:flex;align-items:center;justify-content:space-between;font-size:.75em;color:var(--mut)}.term-chips{display:flex;gap:7px;flex-wrap:wrap}.term-fav{display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--s2) 60%,transparent);border:1px solid var(--line);border-radius:16px;padding:2px 4px 2px 8px}.term-fav .chip{border:0;padding:3px 4px;background:transparent}.term-fav button[data-unpin]{border:0;background:transparent;color:var(--mut);padding:2px 5px;border-radius:50%}.term-fav button[data-unpin]:hover{color:var(--err);background:var(--s3)}.term-empty{font-size:.75em;color:var(--mut);padding:2px 0}
+@media(max-width:600px){.term-library-head{align-items:flex-start;flex-direction:column}.term-library-tools{width:100%}.term-library-tools input{width:auto;flex:1}.control-head{align-items:flex-start}.control-mark{width:44px;height:44px;flex-basis:44px;border-radius:14px}.control-form{grid-template-columns:1fr}.control-form select{width:100%}.control-maint{grid-column:auto}}
 @media(max-width:820px){.nav-group{flex-direction:row;align-items:center;gap:3px;padding:0 8px 0 0;margin-right:2px;border-bottom:0;border-right:1px solid var(--line)}.nav-label{display:none}.nav-items{flex-direction:row;gap:2px}}
 body[data-role=viewer] .nav-group:nth-child(2),body[data-role=viewer] .quick-group:nth-child(2){display:none}
 .card{background:linear-gradient(155deg,color-mix(in srgb,var(--s2) 78%,transparent),color-mix(in srgb,var(--s1) 62%,transparent));border:1px solid color-mix(in srgb,var(--a) 20%,var(--line));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 34px -18px #000,inset 0 1px 0 rgba(255,255,255,.05);transition:transform .25s,border-color .25s,box-shadow .25s}
@@ -317,7 +321,7 @@ h1{margin-top:22px;font-family:Rubik,system-ui,sans-serif;font-weight:800;letter
 .ny div{min-width:62px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:12px;padding:9px 10px;text-align:center}
 .ny b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.ny small{font-size:10px;color:var(--mut)}
 .nyl{margin-top:9px;font-size:12px;color:var(--mut)}
-.hero-connect{position:relative;overflow:hidden;padding:clamp(20px,3vw,30px);border:1px solid color-mix(in srgb,var(--acc) 25%,var(--line));border-radius:26px;background:radial-gradient(100% 80% at 100% 0,rgba(124,212,255,.13),transparent 64%),linear-gradient(145deg,rgba(22,39,72,.92),rgba(12,21,42,.84));box-shadow:0 30px 80px -40px #000,0 0 44px -28px var(--acc),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(16px)}
+.hero-connect{position:relative;overflow:hidden;padding:clamp(20px,3vw,30px);border:1px solid color-mix(in srgb,var(--acc) 25%,var(--line));border-radius:26px;background:linear-gradient(145deg,rgba(16,29,53,.78),rgba(9,17,34,.94)),url('/images/elytrum-hero.jpg') center/cover;box-shadow:0 30px 80px -40px #000,0 0 44px -28px var(--acc),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(16px)}
 .hero-connect::after{content:"";position:absolute;width:180px;height:180px;right:-110px;bottom:-110px;border-radius:50%;border:1px solid rgba(124,212,255,.16);box-shadow:0 0 0 18px rgba(124,212,255,.025),0 0 0 38px rgba(124,212,255,.02);pointer-events:none}
 .connect-kicker{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
 .connect-title{font-family:Rubik,system-ui,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:9px}
@@ -347,6 +351,7 @@ h2{font-family:Rubik,system-ui,sans-serif;font-size:clamp(22px,3vw,30px);font-we
 .copy{align-self:flex-start;background:var(--s2);color:var(--txt);border-radius:9px;padding:8px 14px;font-size:13px;border:1px solid var(--line)}.copy:hover{border-color:var(--acc)}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .feat div{padding:21px;border-radius:18px;background:linear-gradient(145deg,rgba(23,39,68,.76),rgba(15,24,43,.66));border-color:rgba(157,178,214,.12);transition:transform .22s,border-color .22s,background .22s}.feat div:hover{transform:translateY(-4px);border-color:rgba(124,212,255,.34);background:linear-gradient(145deg,rgba(29,50,86,.88),rgba(15,24,43,.78))}.feat i{font-style:normal;font-size:25px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:rgba(124,212,255,.1)}.feat h4{margin:14px 0 7px;font-size:15px}.feat p{color:var(--mut);font-size:13.5px;line-height:1.7}
+.gallery-section{margin-top:12px}.gallery-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}.gallery-head h2{margin:8px 0 7px}.gallery-head p{color:var(--mut);font-size:13px;line-height:1.6;max-width:620px}.gallery-kicker{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--acc);text-transform:uppercase}.art-note{flex:0 0 auto;color:var(--mut);font-size:11px;border:1px solid var(--line);padding:7px 10px;border-radius:99px}.gallery-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.gallery-card{position:relative;min-height:260px;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(157,178,214,.14);border-radius:20px;background:var(--s1)}.gallery-card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .3s}.gallery-card:hover img{transform:scale(1.04);filter:saturate(1.12)}.gallery-card::after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(180deg,transparent,rgba(4,10,23,.92));pointer-events:none}.gallery-card figcaption{position:absolute;z-index:1;left:20px;right:20px;bottom:18px;display:flex;align-items:end;justify-content:space-between;gap:12px}.gallery-card figcaption b{font-size:16px}.gallery-card figcaption span{color:#c6d5e9;font-size:11px}
 .nick label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
 .nick .hint{font-size:12px;color:var(--mut);margin-top:7px;min-height:18px}
 .nick .hint.error{color:#ff8298}
@@ -381,7 +386,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:40px 18px calc(
 footer a{color:var(--acc);text-decoration:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--s2);border:1px solid var(--acc);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.wrap{max-width:720px}.hero-layout{grid-template-columns:1fr;gap:30px;max-width:700px;margin:0 auto}.hero-copy{text-align:center}.hero p{margin-left:auto;margin-right:auto}.hero-actions{justify-content:center}.ny{justify-content:center}.hero-connect{width:100%;max-width:660px;margin:0 auto}}
-@media(max-width:600px){header{flex-wrap:wrap;padding-left:14px;padding-right:14px}.logo{margin-right:auto}header nav{flex:1 0 100%;order:2;overflow-x:auto;scrollbar-width:none;white-space:nowrap;padding:2px 0 4px}header nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:9px 11px}.wrap{padding:0 16px}.top{flex-direction:column;align-items:stretch}.hero{padding:34px 0 28px}.hero h1{font-size:clamp(42px,13vw,64px)}.hero-connect{padding:20px 16px;border-radius:21px}.hero-actions{display:grid;grid-template-columns:1fr;max-width:420px;margin:22px auto 0}.hero-actions a{width:100%}.ny{gap:6px;margin-top:24px}.ny div{min-width:56px;padding:8px 6px}.ny b{font-size:18px}.ips{grid-template-columns:1fr}.hero-connect .ip{grid-template-columns:minmax(0,1fr) auto;padding:13px 12px}.hero-connect .ip b{font-size:12px}.connect-title{font-size:20px}.con{padding:20px 16px}}
+@media(max-width:600px){header{flex-wrap:wrap;padding-left:14px;padding-right:14px}.logo{margin-right:auto}header nav{flex:1 0 100%;order:2;overflow-x:auto;scrollbar-width:none;white-space:nowrap;padding:2px 0 4px}header nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:9px 11px}.wrap{padding:0 16px}.top{flex-direction:column;align-items:stretch}.hero{padding:34px 0 28px}.hero h1{font-size:clamp(42px,13vw,64px)}.hero-connect{padding:20px 16px;border-radius:21px}.hero-actions{display:grid;grid-template-columns:1fr;max-width:420px;margin:22px auto 0}.hero-actions a{width:100%}.ny{gap:6px;margin-top:24px}.ny div{min-width:56px;padding:8px 6px}.ny b{font-size:18px}.ips{grid-template-columns:1fr}.hero-connect .ip{grid-template-columns:minmax(0,1fr) auto;padding:13px 12px}.hero-connect .ip b{font-size:12px}.connect-title{font-size:20px}.con{padding:20px 16px}.gallery-grid{grid-template-columns:1fr}.gallery-card{min-height:210px}.gallery-head{align-items:flex-start;flex-direction:column}.art-note{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .root{-webkit-user-select:text;user-select:text}
 </style><div class="root" id="top"><canvas id="sn"></canvas><div class="scroll-progress" aria-hidden="true"><i id="progressFill"></i></div>
@@ -414,6 +419,10 @@ footer a{color:var(--acc);text-decoration:none}
 <div class="glass"><i>💬</i><h4>Быстрая выдача</h4><p>Пишешь в Telegram, оплачиваешь, и привилегия выдаётся на твой ник.</p></div>
 <div class="glass"><i>🌍</i><h4>Два сервера</h4><p>Подключайся к SNG или EU, смотря где у тебя лучше пинг.</p></div>
 </div></section>
+
+<section class="gallery-section" aria-labelledby="galleryTitle"><div class="gallery-head"><div><span class="gallery-kicker">ВИЗУАЛЬНЫЕ КОНЦЕПТЫ</span><h2 id="galleryTitle">Атмосфера ElytrumMC</h2><p>Авторские иллюстрации в блочном стиле — настроение мира, а не скриншоты игрового сервера.</p></div><span class="art-note">Концепт-арт · 2026</span></div>
+<div class="gallery-grid"><figure class="gallery-card"><img src="/images/elytrum-village.jpg" alt="Концепт-арт блочной деревни у реки в сумерках" loading="lazy" decoding="async"><figcaption><b>Тёплые огни деревни</b><span>Концепт-арт</span></figcaption></figure><figure class="gallery-card"><img src="/images/elytrum-cavern.jpg" alt="Концепт-арт подземной пещеры с бирюзовыми кристаллами" loading="lazy" decoding="async"><figcaption><b>Тайны подземелий</b><span>Концепт-арт</span></figcaption></figure></div>
+</section>
 
 <section id="donate"><h2 class="px">ПРИВИЛЕГИИ</h2>
 <p class="sub">Все цены указаны в рублях, срок действия: навсегда.</p>
@@ -453,7 +462,7 @@ footer a{color:var(--acc);text-decoration:none}
       <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--b)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" id="ringP" cx="60" cy="60" r="52"/></svg>
       <div class="ring-in"><b id="pct">0</b><i>%</i></div></div>
     <div class="logo" id="logo"></div>
-    <div class="tag">ONLINE CONSOLE · BETA 1</div>
+    <div class="tag">MINECRAFT SERVER CONSOLE</div>
     <div class="boot"><div class="boot-log" id="bootLog"></div><div class="bar"><i class="grad" id="bootBar"></i></div></div>
   </div>
 </section>
@@ -488,6 +497,7 @@ footer a{color:var(--acc);text-decoration:none}
         <button class="tab" data-t="players">Игроки</button>
       </div></div>
       <div class="nav-group"><div class="nav-label">Помощники</div><div class="nav-items">
+        <button class="tab adm" data-t="control">Управление</button>
         <button class="tab adm" data-t="anim">Анимации</button>
         <button class="tab adm" data-t="bans">Баны</button>
       </div></div>
@@ -534,6 +544,7 @@ footer a{color:var(--acc);text-decoration:none}
               <button class="quick-action adm" type="button" data-run="save-all"><span>✓</span><b>Сохранить мир</b><i>Записать изменения на диск</i></button>
             </div></div>
             <div class="card quick-group"><div class="quick-title"><span class="quick-icon helper">✦</span><div><h3>Помощники</h3><p>Готовые инструменты для частых задач</p></div></div><div class="quick-actions">
+              <button class="quick-action adm" type="button" data-jump="control"><span>⌘</span><b>Центр управления</b><i>Время, погода и объявления</i></button>
               <button class="quick-action adm" type="button" data-jump="anim"><span>✧</span><b>Создать анимацию</b><i>Настроить префикс и цвета</i></button>
               <button class="quick-action adm" type="button" data-jump="bans"><span>⌕</span><b>Разобрать наказание</b><i>Поиск и управление банами</i></button>
               <button class="quick-action adm" type="button" data-jump="players"><span>＋</span><b>Управлять игроками</b><i>Выдать привилегию или наказать</i></button>
@@ -558,9 +569,40 @@ footer a{color:var(--acc);text-decoration:none}
       <div class="pane" id="p-terminal">
         <div class="row" style="justify-content:space-between"><h2>Терминал (общий для всех)</h2><div class="row"><input type="text" id="filter" placeholder="Фильтр" style="width:150px"><button class="ghost sm" id="clear" type="button">Очистить</button></div></div>
         <div id="out" aria-live="polite"></div>
-        <div class="row adm" id="chips"></div>
-        <div class="cmd adm"><input type="text" id="cmd" placeholder="Команда без /" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="ghost" id="hup" type="button" aria-label="Прошлая команда">↑</button><button class="btn" id="send" type="button">Отправить</button></div>
+        <div class="card term-library adm">
+          <div class="term-library-head"><div><b>Командная палитра</b><p>Нажатие подставляет команду в строку — перед отправкой её можно проверить.</p></div><div class="term-library-tools"><input type="text" id="cmdSearch" placeholder="Найти команду…" autocomplete="off"><button class="ghost sm" id="pinCmd" type="button">☆ В избранное</button></div></div>
+          <div class="term-group"><div class="term-group-title">Быстрые команды</div><div class="term-chips" id="chips"></div></div>
+          <div class="term-group"><div class="term-group-title">Избранное <span id="favCount"></span></div><div class="term-chips" id="favCmds"></div></div>
+          <div class="term-group"><div class="term-group-title">Недавние команды</div><div class="term-chips" id="recentCmds"></div></div>
+        </div>
+        <div class="cmd adm"><input type="text" id="cmd" placeholder="Команда без /" maxlength="1400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="ghost" id="hup" type="button" aria-label="Прошлая команда">↑</button><button class="btn" id="send" type="button">Отправить</button></div>
         <div class="lbl vw">Роль «Наблюдатель»: можно смотреть, команды отправлять нельзя.</div>
+      </div>
+
+      <div class="pane adm" id="p-control">
+        <div class="control-head"><div><span class="control-eyebrow">SERVER TOOLKIT</span><h2>Центр управления</h2><p class="lbl">Частые серверные операции — без ручного набора команд. Все изменения сразу отправляются на сервер.</p></div><span class="control-mark">⌘</span></div>
+        <div class="control-grid">
+          <section class="card control-card"><div class="control-title"><span>☼</span><div><h3>Мир и погода</h3><p>Настройте время, погоду и сложность.</p></div></div>
+            <div class="control-block"><div class="lbl">Время</div><div class="control-buttons"><button class="ghost sm" data-control="time set day" type="button">День</button><button class="ghost sm" data-control="time set noon" type="button">Полдень</button><button class="ghost sm" data-control="time set night" type="button">Ночь</button></div></div>
+            <div class="control-block"><div class="lbl">Погода</div><div class="control-buttons"><button class="ghost sm" data-control="weather clear" type="button">Ясно</button><button class="ghost sm" data-control="weather rain" type="button">Дождь</button><button class="ghost sm" data-control="weather thunder" type="button">Гроза</button></div></div>
+            <div class="control-block"><div class="lbl">Сложность</div><div class="control-buttons"><button class="ghost sm" data-control="difficulty peaceful" type="button">Мирная</button><button class="ghost sm" data-control="difficulty easy" type="button">Лёгкая</button><button class="ghost sm" data-control="difficulty normal" type="button">Обычная</button><button class="ghost sm" data-control="difficulty hard" type="button">Сложная</button></div></div>
+          </section>
+          <section class="card control-card"><div class="control-title"><span>⚙</span><div><h3>Правила мира</h3><p>Переключайте популярные игровые правила.</p></div></div>
+            <div class="control-block"><div class="lbl">Инвентарь после смерти</div><div class="control-buttons"><button class="ghost sm" data-control="gamerule keepInventory true" type="button">Сохранять</button><button class="ghost sm" data-control="gamerule keepInventory false" type="button">Не сохранять</button></div></div>
+            <div class="control-block"><div class="lbl">Смена дня и ночи</div><div class="control-buttons"><button class="ghost sm" data-control="gamerule doDaylightCycle true" type="button">Включить</button><button class="ghost sm" data-control="gamerule doDaylightCycle false" type="button">Остановить</button></div></div>
+            <div class="control-block"><div class="lbl">Появление мобов</div><div class="control-buttons"><button class="ghost sm" data-control="gamerule doMobSpawning true" type="button">Включить</button><button class="ghost sm" data-control="gamerule doMobSpawning false" type="button">Отключить</button></div></div>
+          </section>
+          <section class="card control-card"><div class="control-title"><span>✉</span><div><h3>Объявление игрокам</h3><p>Отправьте сообщение в чат или на экран.</p></div></div>
+            <label class="control-label" for="announceText">Текст объявления</label><textarea id="announceText" rows="3" maxlength="180" placeholder="Например: Через 5 минут начнётся перезапуск" spellcheck="true"></textarea>
+            <div class="control-form"><select id="announceMode" aria-label="Способ показа"><option value="chat">Сообщение в чате</option><option value="title">Заголовок на экране</option><option value="actionbar">Строка над панелью предметов</option></select><button class="btn" id="announceSend" type="button">Отправить</button></div><div class="lbl" id="announceStatus" aria-live="polite"></div>
+          </section>
+          <section class="card control-card"><div class="control-title"><span>☑</span><div><h3>Белый список</h3><p>Добавьте игрока или уберите доступ к серверу.</p></div></div>
+            <label class="control-label" for="wlPlayer">Ник игрока</label><div class="control-form whitelist-form"><input type="text" id="wlPlayer" maxlength="16" placeholder="Например: Steve" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="wlAction" aria-label="Действие"><option value="add">Добавить</option><option value="remove">Убрать</option></select><button class="btn" id="wlRun" type="button">Применить</button></div><div class="lbl">Чтобы включить или выключить whitelist, используйте быстрые команды в терминале.</div>
+          </section>
+          <section class="card control-card control-maint"><div class="control-title"><span>⟳</span><div><h3>Обслуживание</h3><p>Сохранить мир или перезагрузить whitelist.</p></div></div>
+            <div class="control-buttons"><button class="ghost" data-control="save-all" type="button">Сохранить мир</button><button class="ghost" data-control="whitelist reload" type="button">Обновить whitelist</button><button class="ghost" data-control="list" type="button">Обновить список игроков</button></div>
+          </section>
+        </div>
       </div>
 
       <div class="pane" id="p-players">
@@ -863,14 +905,14 @@ function drawPlayers(s){
   $('#pOnT').textContent='Онлайн ('+s.players.length+')';
   if(!ol.length)b.innerHTML='<tr><td class="empty" colspan="2">'+(q?'Никого не найдено.':s.rcon.connected?'Сейчас никого нет на сервере.':'Нет данных: сервер не подключён.')+'</td></tr>';
   ol.forEach(n=>{const tr=document.createElement('tr');tr.dataset.n=n;
-    const a=can?`<div class="acts">${give}${own?'<button class="ghost sm" data-a="op">OP</button><button class="ghost sm" data-a="deop">Снять OP</button>':''}<button class="btn warn sm" data-a="kick">Kick</button><button class="btn err sm" data-a="ban">Ban</button></div>`:'';
+    const a=can?`<div class="acts"><button class="ghost sm" data-a="copy">Копировать ник</button><button class="ghost sm" data-a="gamemode survival">Survival</button><button class="ghost sm" data-a="gamemode creative">Creative</button>${give}${own?'<button class="ghost sm" data-a="op">OP</button><button class="ghost sm" data-a="deop">Снять OP</button>':''}<button class="btn warn sm" data-a="kick">Kick</button><button class="btn err sm" data-a="ban">Ban</button></div>`:'';
     tr.innerHTML=`<td data-l="Ник">${esc(n)}</td><td class="last">${a}</td>`;b.appendChild(tr)});
   const f=$('#pOff');f.textContent='';
   const off=KNOWN.filter(([n])=>!on.has(n.toLowerCase())).sort((x,y)=>y[1]-x[1]),fl=off.filter(([n])=>!q||n.toLowerCase().includes(q));
   $('#pOffT').textContent='Оффлайн ('+off.length+')';
   if(!fl.length)f.innerHTML='<tr><td class="empty" colspan="3">'+(q?'Никого не найдено.':'Пока никто не заходил: игроки появятся здесь после первого входа на сервер.')+'</td></tr>';
   fl.slice(0,150).forEach(([n,t])=>{const tr=document.createElement('tr');tr.dataset.n=n;tr.className='offp';
-    const a=can?`<div class="acts">${give}<button class="btn err sm" data-a="ban">Ban</button></div>`:'';
+    const a=can?`<div class="acts"><button class="ghost sm" data-a="copy">Копировать ник</button>${give}<button class="btn err sm" data-a="ban">Ban</button></div>`:'';
     tr.innerHTML=`<td data-l="Ник">${esc(n)}</td><td data-l="Был в сети">${agoS(t)}</td><td class="last">${a}</td>`;f.appendChild(tr)});
   if(fl.length>150){const tr=document.createElement('tr');tr.innerHTML='<td class="empty" colspan="3">Показаны первые 150 из '+fl.length+'. Уточните поиск.</td>';f.appendChild(tr)}
 }
@@ -882,20 +924,43 @@ $('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;$$('.tab').
   if(t.dataset.t==='terminal'){out.scrollTop=out.scrollHeight;$('#cmd').focus()}if(t.dataset.t==='users')loadUsers();if(t.dataset.t==='anim')anInit();if(t.dataset.t==='bans')bnInit();if(t.dataset.t==='files'&&!F.loaded)fgo(F.dir)};
 
 /* команды */
-const H=store.get('hist',[]);let hi=H.length;
-async function exec(c){try{await api('cmd',{cmd:c});pull()}catch(e){if(e.code===401)return toLogin(e.message);toast(e.message);log('[Ошибка] '+e.message,'err')}}
-function send(){const v=$('#cmd').value.trim();if(!v)return;$('#cmd').value='';if(H[H.length-1]!==v){H.push(v);if(H.length>50)H.shift();store.set('hist',H)}hi=H.length;exec(v)}
+const histSaved=store.get('hist',[]),H=Array.isArray(histSaved)?histSaved.filter(x=>typeof x==='string').slice(-50):[];let hi=H.length;
+const favSaved=store.get('favcmd',[]);let FAV=Array.isArray(favSaved)?favSaved.filter(x=>typeof x==='string'&&x.trim()&&x.length<=1400).slice(0,12):[];
+const PRESETS=[['Список игроков','list'],['Помощь сервера','help'],['Сохранить мир','save-all'],['Обновить whitelist','whitelist reload'],['Список whitelist','whitelist list'],['Включить whitelist','whitelist on'],['Выключить whitelist','whitelist off'],['Установить день','time set day'],['Очистить погоду','weather clear'],['Сохранить инвентарь','gamerule keepInventory true'],['Приветствие','say Привет на ElytrumMC!'],['Время в мире','time query daytime']];
+const renderCommandPalette=()=>{const q=$('#cmdSearch').value.trim().toLowerCase(),items=PRESETS.filter(([name,cmd])=>(name+' '+cmd).toLowerCase().includes(q));
+  $('#chips').innerHTML=items.map(([name,cmd])=>`<button class="chip" type="button" data-cmd="${esc(cmd)}" title="${esc(cmd)}">${esc(name)}</button>`).join('')||'<span class="term-empty">Команды не найдены.</span>';
+  $('#favCount').textContent=FAV.length?'('+FAV.length+'/12)':'';
+  $('#favCmds').innerHTML=FAV.length?FAV.map((c,i)=>`<span class="term-fav"><button class="chip" type="button" data-cmd="${esc(c)}" title="Подставить команду">${esc(c)}</button><button type="button" data-unpin="${i}" aria-label="Убрать команду из избранного">×</button></span>`).join(''):'<span class="term-empty">Закрепите часто используемые команды кнопкой ☆.</span>';
+  const recent=[...new Set(H.slice().reverse())].slice(0,6);
+  $('#recentCmds').innerHTML=recent.length?recent.map(c=>`<button class="chip" type="button" data-cmd="${esc(c)}">${esc(c)}</button>`).join(''):'<span class="term-empty">История появится после первой команды.</span>'};
+function useCommand(c){$('#cmd').value=c;$('#cmd').focus();toast('Команда подставлена — проверьте её перед отправкой')}
+renderCommandPalette();$('#cmdSearch').oninput=renderCommandPalette;
+$('#chips').onclick=e=>{const c=e.target.closest('[data-cmd]');if(c)useCommand(c.dataset.cmd)};
+$('#favCmds').onclick=e=>{const x=e.target.closest('[data-unpin]');if(x){FAV.splice(+x.dataset.unpin,1);store.set('favcmd',FAV);renderCommandPalette();return}const c=e.target.closest('[data-cmd]');if(c)useCommand(c.dataset.cmd)};
+$('#recentCmds').onclick=e=>{const c=e.target.closest('[data-cmd]');if(c)useCommand(c.dataset.cmd)};
+$('#pinCmd').onclick=()=>{const c=$('#cmd').value.trim();if(!c)return toast('Сначала введите команду в строку терминала');if(FAV.includes(c))return toast('Команда уже в избранном');if(FAV.length>=12)return toast('В избранном максимум 12 команд');FAV.push(c);store.set('favcmd',FAV);renderCommandPalette();toast('Команда закреплена')};
+async function exec(c){try{await api('cmd',{cmd:c});pull();return true}catch(e){if(e.code===401)toLogin(e.message);else{toast(e.message);log('[Ошибка] '+e.message,'err')}return false}}
+function send(){const v=$('#cmd').value.trim();if(!v)return;$('#cmd').value='';if(H[H.length-1]!==v){H.push(v);if(H.length>50)H.shift();store.set('hist',H)}hi=H.length;renderCommandPalette();exec(v)}
 $('#send').onclick=send;
-$('#chips').innerHTML=['list','help','save-all','time set day','weather clear','say Привет!'].map(c=>`<button class="chip" type="button">${c}</button>`).join('');
-$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(c)exec(c.textContent)};
 $('#cmd').onkeydown=e=>{
   if(e.key==='Enter')send();
   else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0)e.target.value=H[--hi]}
   else if(e.key==='ArrowDown'){e.preventDefault();hi<H.length-1?e.target.value=H[++hi]:(hi=H.length,e.target.value='')}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&$('#app').classList.contains('on')&&$('#p-terminal').classList.contains('on')){e.preventDefault();$('#cmdSearch').focus()}});
+$('#p-control').onclick=e=>{const b=e.target.closest('[data-control]');if(!b)return;const cmd=b.dataset.control;b.disabled=true;toast('Отправка: '+cmd);exec(cmd).finally(()=>b.disabled=false)};
+$('#announceSend').onclick=async()=>{const msg=$('#announceText').value.replace(/[\r\n\x00-\x1f\x7f]/g,' ').trim();if(!msg)return toast('Введите текст объявления');
+  const mode=$('#announceMode').value,cmd=mode==='chat'?'say [ElytrumMC] '+msg:'title @a '+mode+' '+JSON.stringify(msg),status=$('#announceStatus');
+  $('#announceSend').disabled=true;status.textContent='Отправка объявления…';status.style.color='var(--mut)';
+  const ok=await exec(cmd);status.textContent=ok?'Объявление отправлено.':'Не удалось отправить — проверьте подключение.';status.style.color=ok?'var(--ok)':'var(--err)';if(ok)$('#announceText').value='';$('#announceSend').disabled=false};
+$('#wlRun').onclick=()=>{const player=$('#wlPlayer').value.trim(),action=$('#wlAction').value;if(!/^[A-Za-z0-9_.]{2,16}$/.test(player))return toast('Введите корректный ник игрока');
+  if(action==='remove'&&!confirm('Убрать '+player+' из белого списка?'))return;$('#wlPlayer').value='';exec('whitelist '+action+' '+player);toast((action==='add'?'Игрок добавлен в':'Игрок убран из')+' whitelist: '+player)};
+$('#wlPlayer').onkeydown=e=>{if(e.key==='Enter')$('#wlRun').click()};
+$('#announceText').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#announceSend').click()};
 $('#p-overview').onclick=e=>{const jump=e.target.closest('[data-jump]');if(jump){const tab=$('#tabs .tab[data-t="'+jump.dataset.jump+'"]');if(tab)tab.click();return}const b=e.target.closest('[data-run]');if(b){exec(b.dataset.run);toast('Отправлено: '+b.dataset.run)}};
 $('#bStop').onclick=()=>{if(confirm('Остановить сервер Minecraft? Запустить его снова можно только в панели хостинга.'))exec('stop')};
 $('#copyUrl').onclick=()=>{try{navigator.clipboard.writeText($('#pubUrl').textContent);toast('Ссылка скопирована')}catch(e){toast('Скопируйте ссылку вручную')}};
 const pAct=e=>{const b=e.target.closest('[data-a]');if(!b)return;const n=b.closest('tr').dataset.n;
+  if(b.dataset.a==='copy'){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(n).then(()=>toast('Ник скопирован: '+n),()=>toast('Ник: '+n));else toast('Ник: '+n);return}
   if(b.dataset.a==='give')return openGive(n);
   if(b.dataset.a==='ban'&&!confirm('Заблокировать '+n+'?'))return;exec(b.dataset.a+' '+n)};
 $('#pBody').onclick=pAct;$('#pOff').onclick=pAct;
