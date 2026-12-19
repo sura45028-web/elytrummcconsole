@@ -1,0 +1,69 @@
+2026-12-12T09:57:34.329Z - 192.168.0.104 неудачный вход: MrShuryamba
+2026-12-12T09:58:03.205Z elytrum_owner 192.168.0.104 вход
+2026-12-12T10:01:42.950Z elytrum_owner 127.0.0.1 вход
+2026-12-12T10:02:19.077Z elytrum_owner 127.0.0.1 вход
+2026-12-12T10:02:47.492Z elytrum_owner 127.0.0.1 вход
+2026-12-12T10:08:56.374Z elytrum_owner 127.0.0.1 вход
+2026-12-12T10:10:43.626Z elytrum_owner 127.0.0.1 чтение /plugins/TAB/animations.yml
+2026-12-12T10:12:31.907Z elytrum_owner 127.0.0.1 анимация TAB: animchorus
+2026-12-12T10:12:31.908Z elytrum_owner 127.0.0.1 LuckPerms: lp group chorus meta setprefix 100 "%animation:animchorus%"
+2026-12-12T10:19:18.605Z elytrum_owner 127.0.0.1 вход
+2026-12-12T11:03:36.480Z elytrum_owner 192.168.0.104 вход
+2026-12-12T11:09:31.166Z elytrum_owner 192.168.0.104 анимация TAB: persadmin
+2026-12-12T11:09:31.167Z elytrum_owner 192.168.0.104 LuckPerms: lp group admin meta setprefix 100 "%animation:persadmin%"
+2026-12-12T11:10:24.730Z elytrum_owner 192.168.0.104 анимация TAB: persowner
+2026-12-12T11:10:24.731Z elytrum_owner 192.168.0.104 LuckPerms: lp group owner meta setprefix 100 "%animation:persowner%"
+2026-12-12T11:11:24.166Z elytrum_owner 192.168.0.104 анимация TAB: pershelper
+2026-12-12T11:11:24.167Z elytrum_owner 192.168.0.104 LuckPerms: lp group helper meta setprefix 100 "%animation:pershelper%"
+2026-12-12T11:11:54.133Z elytrum_owner 192.168.0.104 анимация TAB: persmlmoder
+2026-12-12T11:11:54.134Z elytrum_owner 192.168.0.104 LuckPerms: lp group mlmoder meta setprefix 100 "%animation:persmlmoder%"
+2026-12-12T11:12:28.196Z elytrum_owner 192.168.0.104 анимация TAB: perssttehadmin
+2026-12-12T11:12:28.196Z elytrum_owner 192.168.0.104 LuckPerms: lp group sttehadmin meta setprefix 100 "%animation:perssttehadmin%"
+2026-12-12T11:12:53.315Z elytrum_owner 192.168.0.104 анимация TAB: perstehadmin
+2026-12-12T11:12:53.316Z elytrum_owner 192.168.0.104 LuckPerms: lp group tehadmin meta setprefix 100 "%animation:perstehadmin%"
+2026-12-12T11:13:54.129Z elytrum_owner 192.168.0.104 анимация TAB: animdefault
+2026-12-12T11:13:54.129Z elytrum_owner 192.168.0.104 LuckPerms: lp group default meta setprefix 100 "%animation:animdefault%"
+2026-12-12T11:14:23.767Z elytrum_owner 192.168.0.104 анимация TAB: animchorus (заменена)
+2026-12-12T11:14:23.767Z elytrum_owner 192.168.0.104 LuckPerms: lp group chorus meta setprefix 100 "%animation:animchorus%"
+2026-12-12T11:15:02.968Z elytrum_owner 192.168.0.104 анимация TAB: animdeluxe
+2026-12-12T11:15:02.968Z elytrum_owner 192.168.0.104 LuckPerms: lp group deluxe meta setprefix 100 "%animation:animdeluxe%"
+2026-12-12T11:15:30.029Z elytrum_owner 192.168.0.104 анимация TAB: animDIVINE
+2026-12-12T11:15:30.029Z elytrum_owner 192.168.0.104 LuckPerms: lp group divine meta setprefix 100 "%animation:animDIVINE%"
+2026-12-12T11:15:57.814Z elytrum_owner 192.168.0.104 анимация TAB: animDIVINE (заменена)
+2026-12-12T11:15:57.814Z elytrum_owner 192.168.0.104 LuckPerms: lp group elytrum meta setprefix 100 "%animation:animDIVINE%"
+2026-12-12T11:16:47.543Z elytrum_owner 192.168.0.104 чтение /plugins/TAB/animations.yml
+2026-12-12T11:17:40.205Z elytrum_owner 192.168.0.104 анимация TAB: animdivine
+2026-12-12T11:17:40.206Z elytrum_owner 192.168.0.104 LuckPerms: lp group divine meta setprefix 100 "%animation:animdivine%"
+2026-12-12T11:18:01.889Z elytrum_owner 192.168.0.104 чтение /plugins/TAB/animations.yml
+2026-12-12T11:18:24.516Z elytrum_owner 192.168.0.104 запись /plugins/TAB/animations.yml
+2026-12-12T11:19:03.570Z elytrum_owner 192.168.0.104 анимация TAB: animelytrum
+2026-12-12T11:19:03.570Z elytrum_owner 192.168.0.104 LuckPerms: lp group elytrum meta setprefix 100 "%animation:animelytrum%"
+2026-12-12T11:19:44.777Z elytrum_owner 192.168.0.104 чтение /plugins/TAB/animations.yml
+2026-12-12T11:20:46.943Z elytrum_owner 192.168.0.104 анимация TAB: animlegend
+2026-12-12T11:20:46.943Z elytrum_owner 192.168.0.104 LuckPerms: lp group legend meta setprefix 100 "%animation:animlegend%"
+2026-12-12T11:21:57.510Z elytrum_owner 192.168.0.104 анимация TAB: animplatinum
+2026-12-12T11:21:57.510Z elytrum_owner 192.168.0.104 LuckPerms: lp group platinum meta setprefix 100 "%animation:animplatinum%"
+2026-12-12T11:22:58.976Z elytrum_owner 192.168.0.104 анимация TAB: animultra
+2026-12-12T11:22:58.976Z elytrum_owner 192.168.0.104 LuckPerms: lp group ultra meta setprefix 100 "%animation:animultra%"
+2026-12-12T11:24:05.395Z elytrum_owner 192.168.0.104 анимация TAB: animsponsor
+2026-12-12T11:24:05.395Z elytrum_owner 192.168.0.104 LuckPerms: lp group sponsor meta setprefix 100 "%animation:animsponsor%"
+2026-12-12T11:25:24.774Z elytrum_owner 192.168.0.104 выдача: lp user MrShuryamba parent add admin
+2026-12-12T11:25:42.606Z elytrum_owner 192.168.0.104 выдача: lp user MrShuryamba parent add owner
+2026-12-12T11:27:07.569Z elytrum_owner 192.168.0.104 архив: archive-2026-12-12T142648+0300.tar.gz
+2026-12-12T11:29:16.962Z elytrum_owner 127.0.0.1 вход
+2026-12-12T13:38:09.905Z elytrum_owner 127.0.0.1 вход
+2026-12-12T13:38:23.001Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:01:23.330Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:22:04.862Z elytrum_owner 192.168.0.103 вход
+2026-12-12T15:23:42.940Z elytrum_owner 192.168.0.103 чтение /.pteroignore
+2026-12-12T15:25:55.473Z elytrum_owner 192.168.0.103 вход
+2026-12-12T15:29:57.056Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:30:32.230Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:34:14.018Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:34:39.482Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:47:08.594Z elytrum_owner 127.0.0.1 правило 2.2: ban steve 30d п.2.2 - Читы и запрещённое ПО
+2026-12-12T15:48:52.092Z elytrum_owner 127.0.0.1 вход
+2026-12-12T15:55:22.256Z elytrum_owner 192.168.0.103 вход
+2026-12-12T15:56:11.700Z elytrum_owner 192.168.0.103 правило 3.3: ban mrshuryamba 3d п.3.3 - Ник, похожий на ник администрации
+2026-12-12T16:10:21.978Z elytrum_owner 192.168.0.103 выдача: lp user 67bros parent addtemp admin 1h
+2026-12-19T14:12:52.868Z elytrum_owner 127.0.0.1 вход

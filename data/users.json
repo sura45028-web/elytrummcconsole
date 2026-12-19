@@ -1,0 +1,44 @@
+[
+ {
+  "name": "elytrum_owner",
+  "role": "owner",
+  "salt": "6aacfb31160fb1d0b98b8cd008daa953",
+  "hash": "d23e73791c92eb76e5b85085af99c29cc891848b68689a05cf9ef1a058bbe837"
+ },
+ {
+  "name": "admin1",
+  "role": "admin",
+  "salt": "1214bd1eabf91d464b315d17ed4f7c48",
+  "hash": "55ee31868b027c877b13d45e19cd1095008bc0075ed0cd466e8162fd3d2f2046"
+ },
+ {
+  "name": "admin2",
+  "role": "admin",
+  "salt": "13060a5e72768a5620fcba3fea42c76a",
+  "hash": "2da8bd268023299e0c2708df92dee4f46454d5b4cefe131524aca8ca2a3e00d4"
+ },
+ {
+  "name": "admin3",
+  "role": "admin",
+  "salt": "7e6af4b78eb78cc98a6ff4d92779791f",
+  "hash": "afcfadbb210ec93bf1e57593e07482cd302f77cc8358cef22ecc81fb331ad619"
+ },
+ {
+  "name": "viewer1",
+  "role": "viewer",
+  "salt": "2c913f7d7bcba68171d1679aad130eb3",
+  "hash": "0336eac86c18e1d9a24e9c57f0481f47b7b8177135b7346af850c8d73d791bde"
+ },
+ {
+  "name": "viewer2",
+  "role": "viewer",
+  "salt": "4c613d91358b577ac5178f4aee0ebaa4",
+  "hash": "be7c883310c1bbb2df9ddb3371ed213b85532765b3e1e4e50136c4c895f31e9a"
+ },
+ {
+  "name": "viewer3",
+  "role": "viewer",
+  "salt": "c8d5b5a67ba7c0d7a32283a97c501250",
+  "hash": "7e8ff0508bc0785611e06bf5b8cc7719a003786999818afd2a4476b524efb565"
+ }
+]
