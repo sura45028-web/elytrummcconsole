@@ -1,0 +1,9 @@
+[
+ {
+  "id": "community-start",
+  "name": "Общий сбор",
+  "description": "Ручной анонс события в чате и Telegram.",
+  "commands": [],
+  "announcement": "Общий сбор игроков! Подробности скоро в чате сервера."
+ }
+]
