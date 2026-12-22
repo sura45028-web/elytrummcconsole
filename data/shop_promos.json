@@ -1,0 +1,22 @@
+[
+  {"code":"WELCOME5","kind":"percent","value":5,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Стартовая скидка"},
+  {"code":"WELCOME10","kind":"percent","value":10,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Приветственная скидка"},
+  {"code":"ELYTRUM15","kind":"percent","value":15,"scope":"rank","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"На привилегии"},
+  {"code":"ELYTRUM20","kind":"percent","value":20,"scope":"rank","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"На привилегии"},
+  {"code":"COINS5","kind":"percent","value":5,"scope":"elytrik","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"На Элитрики"},
+  {"code":"COINS10","kind":"percent","value":10,"scope":"elytrik","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"На Элитрики"},
+  {"code":"FRIEND50","kind":"fixed","value":50,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Скидка 50 ₽"},
+  {"code":"FRIEND100","kind":"fixed","value":100,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Скидка 100 ₽"},
+  {"code":"LEGEND10","kind":"percent","value":10,"scope":"rank","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"На привилегии"},
+  {"code":"VIP15","kind":"percent","value":15,"scope":"rank","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"На привилегии"},
+  {"code":"WINTER10","kind":"percent","value":10,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Зимняя акция"},
+  {"code":"NEWYEAR20","kind":"percent","value":20,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Новогодняя акция"},
+  {"code":"GIFT25","kind":"percent","value":25,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Подарочный код"},
+  {"code":"PARTNER7","kind":"percent","value":7,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Партнёрский код"},
+  {"code":"THANKS30","kind":"percent","value":30,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Благодарность"},
+  {"code":"SAVE25","kind":"fixed","value":25,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Скидка 25 ₽"},
+  {"code":"SAVE75","kind":"fixed","value":75,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Скидка 75 ₽"},
+  {"code":"SAVE200","kind":"fixed","value":200,"scope":"rank","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Скидка 200 ₽"},
+  {"code":"STREAMER10","kind":"percent","value":10,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Промокод автора"},
+  {"code":"COMMUNITY5","kind":"percent","value":5,"scope":"both","enabled":false,"maxUses":0,"used":0,"startsAt":"","endsAt":"","note":"Код сообщества"}
+]
