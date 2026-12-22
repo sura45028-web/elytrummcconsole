@@ -6,13 +6,77 @@
     "newYearPriceKopecks": 50
   },
   "products": [
-    {"id":"elytrum","name":"ELYTRUM","priceKopecks":649900,"image":"/images/elytrum-hero.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":1},
-    {"id":"sponsor","name":"SPONSOR","priceKopecks":379000,"image":"/images/elytrum-harbor.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":2},
-    {"id":"divine","name":"DIVINE","priceKopecks":239600,"image":"/images/elytrum-cavern.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":3},
-    {"id":"legend","name":"LEGEND","priceKopecks":179900,"image":"/images/elytrum-peaks.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":4},
-    {"id":"platinum","name":"PLATINUM","priceKopecks":99900,"image":"/images/elytrum-garden.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":5},
-    {"id":"ultra","name":"ULTRA","priceKopecks":49600,"image":"/images/elytrum-forest.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":6},
-    {"id":"deluxe","name":"DELUXE","priceKopecks":12900,"image":"/images/elytrum-village.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":7},
-    {"id":"chorus","name":"CHORUS","priceKopecks":3900,"image":"/images/elytrum-ruins.jpg","description":"Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.","enabled":true,"order":8}
+    {
+      "id": "elytrum",
+      "name": "ELYTRUM",
+      "priceKopecks": 649900,
+      "image": "/images/rank-elytrum.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "sponsor",
+      "name": "SPONSOR",
+      "priceKopecks": 379000,
+      "image": "/images/rank-sponsor.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "divine",
+      "name": "DIVINE",
+      "priceKopecks": 239600,
+      "image": "/images/rank-divine.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "legend",
+      "name": "LEGEND",
+      "priceKopecks": 179900,
+      "image": "/images/rank-legend.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 4
+    },
+    {
+      "id": "platinum",
+      "name": "PLATINUM",
+      "priceKopecks": 99900,
+      "image": "/images/rank-platinum.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "id": "ultra",
+      "name": "ULTRA",
+      "priceKopecks": 49600,
+      "image": "/images/rank-ultra.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 6
+    },
+    {
+      "id": "deluxe",
+      "name": "DELUXE",
+      "priceKopecks": 12900,
+      "image": "/images/rank-deluxe.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 7
+    },
+    {
+      "id": "chorus",
+      "name": "CHORUS",
+      "priceKopecks": 3900,
+      "image": "/images/rank-chorus.svg",
+      "description": "Постоянная привилегия. Состав возможностей уточните у продавца перед оплатой.",
+      "enabled": true,
+      "order": 8
+    }
   ]
 }

@@ -1,6 +1,6 @@
 // Local storefront: validation, quotations, coupon accounting, and manual Telegram orders.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const IMAGE_RE=/^\/images\/elytrum-(?:hero|village|cavern|forest|harbor|peaks|garden|ruins)\.jpg$/;
+const IMAGE_RE=/^\/images\/(?:rank-(?:elytrum|sponsor|divine|legend|platinum|ultra|deluxe|chorus)\.svg|elytrum-(?:hero|village|cavern|forest|harbor|peaks|garden|ruins)\.jpg)$/;
 const ID_RE=/^[a-z0-9][a-z0-9_-]{1,39}$/;
 const clean=(v,max=300)=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 const money=v=>Math.round((+v||0)*100);
