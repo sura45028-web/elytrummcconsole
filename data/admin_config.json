@@ -1,0 +1,13 @@
+{
+ "enabled": false,
+ "admins": [],
+ "logPath": "logs/latest.log",
+ "maxMessages": 5,
+ "windowSeconds": 3,
+ "autoReplies": true,
+ "autoSanctions": true,
+ "anomalyActions": false,
+ "anomalyActionsMap": {},
+ "telegramChatId": "",
+ "reportOnline": true
+}

@@ -1,6 +1,7 @@
 // Elytrum MC panel: сервер панели + RCON-клиент. Только встроенные модули Node.js.
 const os=require('os'),net=require('net'),http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process'),rl=require('readline');
 const DIR=__dirname,DATA=path.join(DIR,'data'),PORT=+process.env.PORT||8080;
+let adminAgent=null;
 fs.mkdirSync(DATA,{recursive:true});
 const J=(f,d)=>{try{return JSON.parse(fs.readFileSync(path.join(DATA,f),'utf8'))}catch(e){return d}};
 const W=(f,v)=>fs.writeFileSync(path.join(DATA,f),JSON.stringify(v,null,1));
@@ -183,6 +184,7 @@ async function ptCall(method,p,body){
 function ptLine(raw){
   const t=noColor(raw).replace(/\r/g,'').replace(/^>+\s*/,'').replace(/^\[\d\d:\d\d:\d\d[^\]]*\]:?\s*/,'').trim();
   if(!t)return;const now=Date.now();
+  if(adminAgent)adminAgent.ingestLogLine(t);
   if(COL&&now<COL.until)COL.lines.push(t);
   const jl=t.match(/(?:^|[\s\]:])([A-Za-z0-9_.]{2,16}) (joined|left) the game$/);
   if(jl){const nm=jl[1];if(jl[2]==='joined'){kpSeen(nm);if(!isOn(nm))P.names.push(nm)}else{kpSeen(nm);P.names=P.names.filter(x=>x.toLowerCase()!==nm.toLowerCase());kpLeft(nm)}}
@@ -198,7 +200,7 @@ function ptEvent(d,onAuth){
   if(d.event==='auth success'){backoff=0;waitMs=0;PT.connected=true;PT.since=Date.now();PT.error='';onAuth();if(Date.now()-syncAt>600000){syncAt=Date.now();poll(true)}}
   else if(d.event==='console output')ptLine(String(a[0]||''));
   else if(d.event==='token expiring'||d.event==='token expired')ptRefresh();
-  else if(d.event==='status'&&a[0]!=='running'&&a[0]!=='starting'){P.names=[]}
+  else if(d.event==='status'){if(a[0]!=='running'&&a[0]!=='starting')P.names=[];if(adminAgent)adminAgent.serverStatus(a[0])}
   else if(d.event==='jwt error')PT.error='Ошибка доступа к консоли: '+a[0];
 }
 async function ptConnect(){
@@ -225,6 +227,8 @@ async function runCmd(c){
   PT.ws.send(JSON.stringify({event:'send command',args:[c]}));
   setTimeout(()=>{if(!cap.got&&cap.stamp===n)ev('out','(выполнено, ответа нет)')},3000);
 }
+const {createAdminAgent}=require('./adminAgent');
+adminAgent=createAdminAgent({dataDir:DATA,baseDir:DIR,runCmd,isConnected:()=>cfg.mode==='ptero'?PT.connected:R.connected,getPlayers:()=>P.names,isConsoleStream:()=>cfg.mode==='ptero'});
 /* Раньше list уходил каждые 5 секунд и засорял консоль хостинга. Теперь: в режиме хостинга состав игроков ведётся
    по строкам «зашёл/вышел» из консоли, а list нужен только для редкой сверки; в режиме RCON — раз в 15 секунд, пока панель открыта. */
 let syncAt=0,refAt=0;
@@ -637,6 +641,38 @@ async function route(name,b,req){
   s.exp=Date.now()+TTL;lastSeen=Date.now();return h(b,req,u);
 }
 
+function adminSession(req,b){
+  const auth=String(req.headers.authorization||'').match(/^Bearer\s+([a-f0-9]{32,80})$/i),token=auth?auth[1]:String(b&&b.token||'');
+  const s=sess.get(token);if(!s||s.exp<Date.now())throw E(401,'Сессия истекла. Войдите снова.');
+  const u=users.find(x=>x.name===s.name);if(!u){sess.delete(token);throw E(401,'Учётная запись удалена')}
+  if(u.role==='viewer')throw E(403,'Автоадмин доступен владельцу и администраторам');
+  const t=Date.now();let r=RLm.get(token);if(!r||t-r.t>60000)r={t,n:0};r.n++;RLm.set(token,r);if(r.n>600)throw E(429,'Слишком много запросов. Подождите минуту.');
+  s.exp=Date.now()+TTL;lastSeen=t;return u;
+}
+async function adminRoute(name,b,req){
+  if(!adminAgent)throw E(503,'Модуль автоадмина не загружен');
+  const u=adminSession(req,b||{}),owner=u.role==='owner',method=req.method;
+  const requireOwner=()=>{if(!owner)throw E(403,'Управлять автоадмином может только владелец')};
+  try{
+    if(method==='GET'){
+      if(name==='status')return adminAgent.status(owner);
+      if(name==='log')return{items:adminAgent.getLog(+(new URL(req.url,'http://localhost').searchParams.get('limit')||100))};
+      if(name==='anomalies')return{items:adminAgent.getAnomalies(+(new URL(req.url,'http://localhost').searchParams.get('limit')||100))};
+      if(name==='rules')return{items:adminAgent.getRules()};
+      if(name==='autoreplies')return{items:adminAgent.getReplies()};
+      if(name==='events')return{items:adminAgent.getEvents()};
+      if(name==='dashboard')return{status:adminAgent.status(owner),log:adminAgent.getLog(80),anomalies:adminAgent.getAnomalies(60),rules:adminAgent.getRules(),autoreplies:adminAgent.getReplies(),events:adminAgent.getEvents()};
+      throw E(404,'Нет такого маршрута автоадмина');
+    }
+    if(method!=='POST')throw E(405,'Метод не поддерживается');
+    if(name==='toggle'){requireOwner();if(typeof b.enabled!=='boolean')throw E(400,'Поле enabled должно быть true или false');const s=adminAgent.setEnabled(b.enabled,u.name);audit(u,'автоадмин '+(b.enabled?'включён':'выключен'),req);return s}
+    if(name==='rules/reload'){requireOwner();const r=adminAgent.reloadRules();audit(u,'автоадмин: перечитаны правила ('+r.count+')',req);return r}
+    if(name==='event'){requireOwner();const r=await adminAgent.runEvent(b.id,u.name);audit(u,'автоадмин: ивент '+String(b.id||''),req);return r}
+    if(name==='config'){requireOwner();const r=adminAgent.updateConfig(b);audit(u,'автоадмин: настройки обновлены',req);return r}
+    throw E(404,'Нет такого маршрута автоадмина');
+  }catch(e){if(e.code)throw e;throw E(400,String(e.message||e).slice(0,240))}
+}
+
 /* ---- HTTP ---- */
 const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png'],'/images/elytrum-hero.jpg':['public/images/elytrum-hero.jpg','image/jpeg'],'/images/elytrum-village.jpg':['public/images/elytrum-village.jpg','image/jpeg'],'/images/elytrum-cavern.jpg':['public/images/elytrum-cavern.jpg','image/jpeg'],'/images/elytrum-forest.jpg':['public/images/elytrum-forest.jpg','image/jpeg'],'/images/elytrum-harbor.jpg':['public/images/elytrum-harbor.jpg','image/jpeg'],'/images/elytrum-peaks.jpg':['public/images/elytrum-peaks.jpg','image/jpeg'],'/images/elytrum-garden.jpg':['public/images/elytrum-garden.jpg','image/jpeg'],'/images/elytrum-ruins.jpg':['public/images/elytrum-ruins.jpg','image/jpeg']};
 const hdr={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Resource-Policy':'same-origin',
@@ -644,13 +680,16 @@ const hdr={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','C
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
   if(url.startsWith('/api/')){
+    const isAdmin=url.startsWith('/api/admin/');
+    const respond=async(p,b)=>{try{const j=isAdmin?await adminRoute(url.slice('/api/admin/'.length),b,req):await route(p,b,req);res.writeHead(200,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify(j))}catch(e){if(!res.headersSent){res.writeHead(e.code||500,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify({error:e.code?e.message:'Внутренняя ошибка'}))}if(!e.code)console.error(e)}};
+    if(isAdmin&&req.method==='GET'){respond('',{});return}
+    if(req.method!=='POST'){res.writeHead(405,{...hdr,'Allow':isAdmin?'GET, POST':'POST'});return res.end(JSON.stringify({error:'Метод не поддерживается'}))}
     let raw='',big=false;const LIM=url==='/api/fwrite'?2.2e6:20000;req.setEncoding('utf8');
     req.on('data',d=>{raw+=d;if(raw.length>LIM){big=true;req.destroy()}});
     req.on('end',async()=>{
       if(big)return;
-      let b={};try{b=raw?JSON.parse(raw):{}}catch(e){}
-      try{const j=await route(url.slice(5),b,req);res.writeHead(200,{...hdr,'Content-Type':'application/json'});res.end(JSON.stringify(j))}
-      catch(e){res.writeHead(e.code||500,{...hdr,'Content-Type':'application/json'});res.end(JSON.stringify({error:e.code?e.message:'Внутренняя ошибка'}));if(!e.code)console.error(e)}
+      let b={};try{b=raw?JSON.parse(raw):{}}catch(e){res.writeHead(400,{...hdr,'Content-Type':'application/json'});return res.end(JSON.stringify({error:'Некорректный JSON'}))}
+      await respond(url.slice(5),b);
     });return;
   }
   if(url.startsWith('/dl/')){
