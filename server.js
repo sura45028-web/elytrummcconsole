@@ -3,6 +3,9 @@ const os=require('os'),net=require('net'),http=require('http'),fs=require('fs'),
 const DIR=__dirname,DATA=path.join(DIR,'data'),PORT=+process.env.PORT||8080;
 let adminAgent=null;
 fs.mkdirSync(DATA,{recursive:true});
+const {createShopStore}=require('./shopStore');
+const shopStore=createShopStore(DATA);
+const shopRates=new Map();
 const J=(f,d)=>{try{return JSON.parse(fs.readFileSync(path.join(DATA,f),'utf8'))}catch(e){return d}};
 const W=(f,v)=>fs.writeFileSync(path.join(DATA,f),JSON.stringify(v,null,1));
 let users=J('users.json',[]),cfg=J('rcon.json',{host:'',port:0,password:''}),pub='';
@@ -672,18 +675,68 @@ async function adminRoute(name,b,req){
     throw E(404,'Нет такого маршрута автоадмина');
   }catch(e){if(e.code)throw e;throw E(400,String(e.message||e).slice(0,240))}
 }
+function shopViewer(req,b){
+  const auth=String(req.headers.authorization||'').match(/^Bearer\s+([a-f0-9]{32,80})$/i),token=auth?auth[1]:String(b&&b.token||'');
+  const s=sess.get(token);if(!s||s.exp<Date.now())throw E(401,'Сессия истекла. Войдите снова.');
+  const u=users.find(x=>x.name===s.name);if(!u){sess.delete(token);throw E(401,'Учётная запись удалена')}
+  if(u.role!=='owner')throw E(403,'Магазином и заказами управляет только владелец');
+  s.exp=Date.now()+TTL;lastSeen=Date.now();return u;
+}
+function shopRate(req,key,limit=40){
+  const ip=ipOf(req),now=Date.now(),slot=ip+'|'+key;let r=shopRates.get(slot);
+  if(!r||now-r.t>60000)r={t:now,n:0};r.n++;shopRates.set(slot,r);
+  if(r.n>limit)throw E(429,'Слишком много запросов магазина. Подождите минуту.');
+  if(shopRates.size>5000)for(const[k,v]of shopRates)if(now-v.t>120000)shopRates.delete(k);
+}
+function rubles(kopecks){return kopecks%100===0?String(kopecks/100):(kopecks/100).toFixed(2)}
+function shopRoute(name,b,req){
+  try{
+    if(req.method==='GET'){
+      if(name==='catalog')return shopStore.getPublic();
+      if(name==='admin'){
+        shopViewer(req,b);
+        return shopStore.adminData();
+      }
+      throw E(404,'Нет такого маршрута магазина');
+    }
+    if(req.method!=='POST')throw E(405,'Метод не поддерживается');
+    if(name==='quote'){
+      shopRate(req,'quote',60);
+      const q=shopStore.quote({...b,player:b.player});return{quote:q};
+    }
+    if(name==='order'){
+      shopRate(req,'order',8);
+      const user=String(process.env.SHOP_TELEGRAM||'MrShuryamba').replace(/^@/,'');
+      if(!/^[A-Za-z0-9_]{5,32}$/.test(user))throw E(503,'Telegram продавца не настроен');
+      const made=shopStore.createOrder(b);
+      const q=made.quote,amount=rubles(q.totalKopecks),discount=q.discountKopecks?'; скидка '+rubles(q.discountKopecks)+' ₽':'',text='Заказ '+made.order.id+' · '+q.name+(q.kind==='elytrik'?' × '+q.qty:'')+' · ник '+made.order.player+' · итого '+amount+' ₽'+discount+(q.code?' · промокод '+q.code:'');
+      return{order:made.order,telegramUrl:'https://t.me/'+user+'?text='+encodeURIComponent(text)};
+    }
+    if(name.startsWith('admin/')){
+      const u=shopViewer(req,b),owner=u.role==='owner',action=name.slice(6),requireOwner=()=>{if(!owner)throw E(403,'Изменять магазин может только владелец')};
+      if(action==='product/save'){requireOwner();const r=shopStore.saveProduct(b);audit(u,'магазин: товар '+r.name+' сохранён',req);return{product:r}}
+      if(action==='product/delete'){requireOwner();const r=shopStore.deleteProduct(String(b.id||''));audit(u,'магазин: товар удалён '+String(b.id||''),req);return r}
+      if(action==='promo/save'){requireOwner();const r=shopStore.savePromo(b);audit(u,'магазин: промокод '+r.code+' сохранён',req);return{promo:r}}
+      if(action==='promo/delete'){requireOwner();const r=shopStore.deletePromo(String(b.code||''));audit(u,'магазин: промокод '+String(b.code||'')+' удалён',req);return r}
+      if(action==='currency/save'){requireOwner();const r=shopStore.updateCurrency(b);audit(u,'магазин: цены Элитриков обновлены',req);return{currency:r}}
+      if(action==='order/status'){requireOwner();const r=shopStore.setOrderStatus(b,u.name);audit(u,'магазин: заказ '+r.id+' → '+r.status,req);return{order:r}}
+      throw E(404,'Нет такого действия магазина');
+    }
+    throw E(404,'Нет такого маршрута магазина');
+  }catch(e){if(e.code)throw e;throw E(400,String(e.message||e).slice(0,240))}
+}
 
 /* ---- HTTP ---- */
-const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png'],'/images/elytrum-hero.jpg':['public/images/elytrum-hero.jpg','image/jpeg'],'/images/elytrum-village.jpg':['public/images/elytrum-village.jpg','image/jpeg'],'/images/elytrum-cavern.jpg':['public/images/elytrum-cavern.jpg','image/jpeg'],'/images/elytrum-forest.jpg':['public/images/elytrum-forest.jpg','image/jpeg'],'/images/elytrum-harbor.jpg':['public/images/elytrum-harbor.jpg','image/jpeg'],'/images/elytrum-peaks.jpg':['public/images/elytrum-peaks.jpg','image/jpeg'],'/images/elytrum-garden.jpg':['public/images/elytrum-garden.jpg','image/jpeg'],'/images/elytrum-ruins.jpg':['public/images/elytrum-ruins.jpg','image/jpeg']};
+const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png'],'/images/elytrum-hero.jpg':['public/images/elytrum-hero.jpg','image/jpeg'],'/images/elytrum-village.jpg':['public/images/elytrum-village.jpg','image/jpeg'],'/images/elytrum-cavern.jpg':['public/images/elytrum-cavern.jpg','image/jpeg'],'/images/elytrum-forest.jpg':['public/images/elytrum-forest.jpg','image/jpeg'],'/images/elytrum-harbor.jpg':['public/images/elytrum-harbor.jpg','image/jpeg'],'/images/elytrum-peaks.jpg':['public/images/elytrum-peaks.jpg','image/jpeg'],'/images/elytrum-garden.jpg':['public/images/elytrum-garden.jpg','image/jpeg'],'/images/elytrum-ruins.jpg':['public/images/elytrum-ruins.jpg','image/jpeg'],'/shop.js':['public/shop.js','text/javascript; charset=utf-8']};
 const hdr={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Resource-Policy':'same-origin',
   'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
   if(url.startsWith('/api/')){
-    const isAdmin=url.startsWith('/api/admin/');
-    const respond=async(p,b)=>{try{const j=isAdmin?await adminRoute(url.slice('/api/admin/'.length),b,req):await route(p,b,req);res.writeHead(200,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify(j))}catch(e){if(!res.headersSent){res.writeHead(e.code||500,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify({error:e.code?e.message:'Внутренняя ошибка'}))}if(!e.code)console.error(e)}};
-    if(isAdmin&&req.method==='GET'){respond('',{});return}
-    if(req.method!=='POST'){res.writeHead(405,{...hdr,'Allow':isAdmin?'GET, POST':'POST'});return res.end(JSON.stringify({error:'Метод не поддерживается'}))}
+    const isAdmin=url.startsWith('/api/admin/'),isShop=url.startsWith('/api/shop/');
+    const respond=async(p,b)=>{try{const j=isAdmin?await adminRoute(url.slice('/api/admin/'.length),b,req):isShop?await shopRoute(url.slice('/api/shop/'.length),b,req):await route(p,b,req);res.writeHead(200,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify(j))}catch(e){if(!res.headersSent){res.writeHead(e.code||500,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify({error:e.code?e.message:'Внутренняя ошибка'}))}if(!e.code)console.error(e)}};
+    if((isAdmin||isShop)&&req.method==='GET'){respond('',{});return}
+    if(req.method!=='POST'){res.writeHead(405,{...hdr,'Allow':(isAdmin||isShop)?'GET, POST':'POST'});return res.end(JSON.stringify({error:'Метод не поддерживается'}))}
     let raw='',big=false;const LIM=url==='/api/fwrite'?2.2e6:20000;req.setEncoding('utf8');
     req.on('data',d=>{raw+=d;if(raw.length>LIM){big=true;req.destroy()}});
     req.on('end',async()=>{
