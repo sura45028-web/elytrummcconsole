@@ -50,14 +50,20 @@ const ev=(type,text,user)=>{EV.push({id:++seq,type,text,user,t:Date.now()});if(E
 /* ---- RCON ---- */
 const PT={ws:null,connected:false,since:0,error:''};
 const R={sock:null,connected:false,since:0,error:'',buf:Buffer.alloc(0),auth:null,cur:null,id:10,timer:null};
-const P={names:[],max:0,lat:[]};
+const P={names:[],max:0,lat:[],lastPollAt:0};
+let SERVER_STATE='unknown',TPS={one:0,five:0,fifteen:0,updatedAt:0},RESOURCE={memoryBytes:null,cpuAbsolute:null,uptime:null,diskBytes:null,updatedAt:0};
+let PUBLIC_EVENTS=J('public_events.json',[]),PUBLIC_CONTENT=J('public_content.json',{server:{build:'',summary:'',features:[]},news:[]}),SCHEDULE=J('scheduler.json',[]);
+let publicSeenAt=0,publicPollAt=0,lastTpsQuery=0;
+function publicEvent(type,player,text){PUBLIC_EVENTS.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),time:Date.now(),type,player:String(player||'').slice(0,16),text:String(text||'').slice(0,120)});if(PUBLIC_EVENTS.length>250)PUBLIC_EVENTS=PUBLIC_EVENTS.slice(-250);try{W('public_events.json',PUBLIC_EVENTS)}catch(e){}}
+function kpJoin(n){kpSeen(n);const k=Object.keys(KP).find(x=>x.toLowerCase()===n.toLowerCase())||n;KP[k].joins=(KP[k].joins||0)+1;kpDirty=true;KV++;publicEvent('join',k,k+' зашёл на сервер')}
+function captureTps(text){const m=String(text).match(/TPS(?:\s+(?:from\s+last\s+1m,\s*5m,\s*15m|\(1m,\s*5m,\s*15m\)))?\s*:?\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);if(m)TPS={one:+m[1],five:+m[2],fifteen:+m[3],updatedAt:Date.now()}}
 const pkt=(id,type,body)=>{const b=Buffer.from(body,'utf8'),o=Buffer.alloc(14+b.length);o.writeInt32LE(10+b.length,0);o.writeInt32LE(id,4);o.writeInt32LE(type,8);b.copy(o,12);return o};
 function rconClose(err){
   const s=R.sock;R.sock=null;if(s)s.destroy();
-  R.connected=false;R.since=0;R.buf=Buffer.alloc(0);R.auth=null;
+  R.connected=false;R.since=0;R.buf=Buffer.alloc(0);R.auth=null;if(cfg.mode!=='ptero')SERVER_STATE=err?'offline':'unknown';
   if(err!==undefined)R.error=err;
   if(R.cur){const c=R.cur;R.cur=null;clearTimeout(c.t);c.rej(new Error(R.error||'Соединение закрыто'))}
-  P.names=[];P.max=0;P.lat=[];
+  P.names=[];P.max=0;P.lat=[];P.lastPollAt=0;
 }
 function onData(d){
   R.buf=Buffer.concat([R.buf,d]);
@@ -86,7 +92,7 @@ function rconConnect(){
   if(!(cfg.host&&cfg.port&&cfg.password))return Promise.resolve();
   return new Promise(done=>{
     const s=net.connect({host:cfg.host,port:cfg.port});R.sock=s;s.setTimeout(8000);
-    R.auth={res:()=>{R.connected=true;R.since=Date.now();R.error='';s.setTimeout(0);done();poll(true)},rej:e=>{rconClose(e.message);done()}};
+    R.auth={res:()=>{R.connected=true;R.since=Date.now();R.error='';SERVER_STATE='running';s.setTimeout(0);done();poll(true)},rej:e=>{rconClose(e.message);done()}};
     s.on('connect',()=>s.write(pkt(1,3,cfg.password)));
     s.on('data',onData);
     s.on('timeout',()=>s.destroy(new Error('Таймаут: порт недоступен снаружи')));
@@ -113,13 +119,13 @@ function kpSeen(n){
   const k=Object.keys(KP).find(x=>x.toLowerCase()===n.toLowerCase())||n,t=Date.now();
   if(!KP[k]){KP[k]={first:t,last:t};KV++;kpDirty=true}else if(t-KP[k].last>60000){KP[k].last=t;kpDirty=true}
 }
-const kpLeft=n=>{const k=Object.keys(KP).find(x=>x.toLowerCase()===n.toLowerCase());if(k){KP[k].last=Date.now();kpDirty=true;KV++}};
+const kpLeft=n=>{const k=Object.keys(KP).find(x=>x.toLowerCase()===n.toLowerCase());if(k){KP[k].last=Date.now();kpDirty=true;KV++;publicEvent('leave',k,k+' вышел с сервера')}};
 const isOn=n=>P.names.some(x=>x.toLowerCase()===n.toLowerCase());
 setInterval(()=>{if(kpDirty){kpDirty=false;try{W('players.json',KP)}catch(e){}}},15000);
 function parseList(t){
   const m=t.match(/(\d+)\s*(?:of a max(?: of)?|\/)\s*(\d+)\s*players online/i);if(m)P.max=+m[2];
-  const n=t.match(/players online:\s*(.*)$/i),prev=P.names;P.names=n?n[1].split(',').map(x=>x.trim()).filter(Boolean):[];
-  P.names.forEach(kpSeen);prev.filter(x=>!isOn(x)).forEach(kpLeft);
+  const n=t.match(/players online:\s*(.*)$/i),prev=P.names.slice();P.names=n?n[1].split(',').map(x=>x.trim()).filter(Boolean):[];P.lastPollAt=Date.now();
+  P.names.filter(x=>!prev.some(y=>y.toLowerCase()===x.toLowerCase())).forEach(kpJoin);P.names.forEach(kpSeen);prev.filter(x=>!isOn(x)).forEach(kpLeft);
 }
 async function poll(force){
   if(!force&&Date.now()-lastSeen>45000)return;/* никто не смотрит в панель: команду list не шлём */
@@ -141,7 +147,7 @@ const cap={until:0,max:0,got:false,stamp:0};
 function ptClose(err){
   const w=PT.ws;PT.ws=null;if(w)try{w.close()}catch(e){}
   PT.connected=false;PT.since=0;if(err!==undefined)PT.error=err;
-  if(cfg.mode==='ptero'){P.names=[];P.max=0;P.lat=[]}
+  if(cfg.mode==='ptero'){P.names=[];P.max=0;P.lat=[];P.lastPollAt=0}
 }
 async function ptGet(p){
   let r;
@@ -186,11 +192,11 @@ async function ptCall(method,p,body){
 }
 function ptLine(raw){
   const t=noColor(raw).replace(/\r/g,'').replace(/^>+\s*/,'').replace(/^\[\d\d:\d\d:\d\d[^\]]*\]:?\s*/,'').trim();
-  if(!t)return;const now=Date.now();
+  if(!t)return;const now=Date.now();captureTps(t);
   if(adminAgent)adminAgent.ingestLogLine(t);
   if(COL&&now<COL.until)COL.lines.push(t);
   const jl=t.match(/(?:^|[\s\]:])([A-Za-z0-9_.]{2,16}) (joined|left) the game$/);
-  if(jl){const nm=jl[1];if(jl[2]==='joined'){kpSeen(nm);if(!isOn(nm))P.names.push(nm)}else{kpSeen(nm);P.names=P.names.filter(x=>x.toLowerCase()!==nm.toLowerCase());kpLeft(nm)}}
+  if(jl){const nm=jl[1];if(jl[2]==='joined'){if(!isOn(nm)){kpJoin(nm);P.names.push(nm)}}else{P.names=P.names.filter(x=>x.toLowerCase()!==nm.toLowerCase());kpLeft(nm)}}
   if(/players online/i.test(t)){
     parseList(t);
     if(pollT0&&now<pollUntil){P.lat.push(now-pollT0);if(P.lat.length>30)P.lat.shift();pollT0=0;return}
@@ -203,7 +209,7 @@ function ptEvent(d,onAuth){
   if(d.event==='auth success'){backoff=0;waitMs=0;PT.connected=true;PT.since=Date.now();PT.error='';onAuth();if(Date.now()-syncAt>600000){syncAt=Date.now();poll(true)}}
   else if(d.event==='console output')ptLine(String(a[0]||''));
   else if(d.event==='token expiring'||d.event==='token expired')ptRefresh();
-  else if(d.event==='status'){if(a[0]!=='running'&&a[0]!=='starting')P.names=[];if(adminAgent)adminAgent.serverStatus(a[0])}
+  else if(d.event==='status'){SERVER_STATE=String(a[0]||'unknown');if(a[0]!=='running'&&a[0]!=='starting')P.names=[];if(adminAgent)adminAgent.serverStatus(a[0])}
   else if(d.event==='jwt error')PT.error='Ошибка доступа к консоли: '+a[0];
 }
 async function ptConnect(){
@@ -232,6 +238,27 @@ async function runCmd(c){
 }
 const {createAdminAgent}=require('./adminAgent');
 adminAgent=createAdminAgent({dataDir:DATA,baseDir:DIR,runCmd,isConnected:()=>cfg.mode==='ptero'?PT.connected:R.connected,getPlayers:()=>P.names,isConsoleStream:()=>cfg.mode==='ptero'});
+function scheduleSave(b){
+  const id=String(b.id||'').trim(),name=String(b.name||'').replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,48),time=String(b.time||'').trim(),action=String(b.action||''),message=String(b.message||'').replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,160);
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw E(400,'Время укажите как ЧЧ:ММ');
+  if(!['save','announcement','restart'].includes(action))throw E(400,'Неизвестный тип задачи');
+  if(action==='announcement'&&!message)throw E(400,'Введите текст объявления');
+  if(action==='restart'&&cfg.mode!=='ptero')throw E(400,'Автоперезапуск доступен только при подключении через API панели хостинга');
+  let old=SCHEDULE.find(x=>x.id===id);const rec={id:id||crypto.randomBytes(6).toString('hex'),name:name||({save:'Автосохранение',announcement:'Объявление',restart:'Перезапуск сервера'}[action]),time,action,message:action==='announcement'?message:'',enabled:b.enabled===true,lastRunDay:old&&old.lastRunDay||''};
+  if(!old&&SCHEDULE.length>=50)throw E(400,'Лимит расписания — 50 задач');SCHEDULE=SCHEDULE.filter(x=>x.id!==rec.id).concat(rec).sort((a,b)=>a.time.localeCompare(b.time));W('scheduler.json',SCHEDULE);return rec;
+}
+async function runScheduled(job){
+  if(job.action==='restart'){await ptCall('POST','/power',{signal:'restart'});return}
+  if(job.action==='save')return runCmd('save-all');
+  return runCmd('say [ElytrumMC] '+job.message);
+}
+setInterval(async()=>{
+  const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),minute=now.toTimeString().slice(0,5);
+  for(const job of SCHEDULE){if(!job.enabled||job.time!==minute||job.lastRunDay===day)continue;if(cfg.mode==='ptero'?!PT.connected:!R.connected)continue;
+    job.lastRunDay=day;W('scheduler.json',SCHEDULE);audit({name:'scheduler'},'задача: '+job.name+' ('+job.action+')',null);
+    try{await runScheduled(job);publicEvent('scheduled','',job.name+' выполнена')}catch(e){ev('err','Задача «'+job.name+'»: '+e.message,'scheduler')}
+  }
+},15000);
 /* Раньше list уходил каждые 5 секунд и засорял консоль хостинга. Теперь: в режиме хостинга состав игроков ведётся
    по строкам «зашёл/вышел» из консоли, а list нужен только для редкой сверки; в режиме RCON — раз в 15 секунд, пока панель открыта. */
 let syncAt=0,refAt=0;
@@ -241,9 +268,10 @@ setInterval(()=>{
 },cfg.mode==='ptero'?5000:30000);
 /* отклик панели хостинга без команд в консоль */
 setInterval(async()=>{
-  if(cfg.mode!=='ptero'||!PT.connected||Date.now()-lastSeen>45000)return;
-  const t0=Date.now();try{await ptGet('/resources');P.lat.push(Date.now()-t0);if(P.lat.length>30)P.lat.shift()}catch(e){}
+  if(cfg.mode!=='ptero'||!PT.connected||Date.now()-Math.max(lastSeen,publicSeenAt)>45000)return;
+  const t0=Date.now();try{const j=await ptGet('/resources'),a=j.attributes||{},r=a.resources||{};SERVER_STATE=a.current_state||SERVER_STATE;RESOURCE={memoryBytes:r.memory_bytes!==null&&r.memory_bytes!==undefined&&Number.isFinite(Number(r.memory_bytes))?Number(r.memory_bytes):null,cpuAbsolute:r.cpu_absolute!==null&&r.cpu_absolute!==undefined&&Number.isFinite(Number(r.cpu_absolute))?Number(r.cpu_absolute):null,uptime:r.uptime!==null&&r.uptime!==undefined&&Number.isFinite(Number(r.uptime))?Number(r.uptime):null,diskBytes:r.disk_bytes!==null&&r.disk_bytes!==undefined&&Number.isFinite(Number(r.disk_bytes))?Number(r.disk_bytes):null,updatedAt:Date.now()};P.lat.push(Date.now()-t0);if(P.lat.length>30)P.lat.shift()}catch(e){}
 },10000);
+setInterval(()=>{if(cfg.mode==='rcon'&&R.connected&&Date.now()-publicSeenAt<45000&&Date.now()-publicPollAt>15000){publicPollAt=Date.now();poll(true)}},5000);
 
 /* ---- сессии ---- */
 const sess=new Map(),fails=new Map(),TTL=12*3600e3;
@@ -652,6 +680,39 @@ function adminSession(req,b){
   const t=Date.now();let r=RLm.get(token);if(!r||t-r.t>60000)r={t,n:0};r.n++;RLm.set(token,r);if(r.n>600)throw E(429,'Слишком много запросов. Подождите минуту.');
   s.exp=Date.now()+TTL;lastSeen=t;return u;
 }
+function serverStatusValue(){const state=String(SERVER_STATE||'unknown').toLowerCase(),resourceFresh=RESOURCE.updatedAt&&Date.now()-RESOURCE.updatedAt<30000;if(cfg.mode==='rcon')return R.connected?'online':'unknown';if(!PT.connected&&!resourceFresh)return'unknown';if(state==='running')return'online';if(['offline','stopped','stopping','crashed'].includes(state))return'offline';return'unknown'}
+async function serverOverview(){
+  if(Date.now()-lastTpsQuery>60000&&(cfg.mode==='ptero'?PT.connected:R.connected)){lastTpsQuery=Date.now();if(cfg.mode==='ptero')runCmd('tps').catch(()=>{});else try{captureTps(noColor(await rcon('tps')))}catch(e){}}
+  let rootBytes=null,rootFiles=null,logBytes=null;
+  if(cfg.mode==='ptero'&&configured()&&PT.connected){
+    try{const j=await(await ptCall('GET','/files/list?directory=%2F')).json(),root=(j.data||[]).map(x=>x.attributes);rootBytes=0;rootFiles=0;let sizesKnown=true;for(const f of root)if(f&&f.is_file){rootFiles++;if(f.size!==null&&f.size!==undefined&&Number.isFinite(Number(f.size)))rootBytes+=Number(f.size);else sizesKnown=false}if(!sizesKnown)rootBytes=null}catch(e){}
+    try{const j=await(await ptCall('GET','/files/list?directory=%2Flogs')).json(),logs=(j.data||[]).map(x=>x.attributes),log=logs.find(x=>x.name==='latest.log');if(log&&log.size!==null&&log.size!==undefined&&Number.isFinite(Number(log.size)))logBytes=Number(log.size)}catch(e){}
+  }else if(cfg.mode==='rcon'){try{const rel=adminAgent.status(true).config.logPath,abs=rel&&path.resolve(DIR,rel);if(abs&&abs!==DIR&&!abs.startsWith(DIR+path.sep))throw new Error('path');if(abs)logBytes=fs.statSync(abs).size}catch(e){}}
+  const resourceFresh=RESOURCE.updatedAt&&Date.now()-RESOURCE.updatedAt<30000,serverConnected=cfg.mode==='ptero'?PT.connected:R.connected;
+  return{status:serverStatusValue(),serverState:SERVER_STATE,players:P.names.slice(),onlineCount:serverConnected&&P.lastPollAt?P.names.length:null,maxPlayers:P.max||null,lastPlayerUpdate:P.lastPollAt||0,latency:P.lat.length?Math.round(P.lat.reduce((a,b)=>a+b,0)/P.lat.length):null,tps:TPS.updatedAt&&Date.now()-TPS.updatedAt<180000?TPS:null,resources:cfg.mode==='ptero'&&resourceFresh?RESOURCE:null,uptime:cfg.mode==='ptero'&&resourceFresh?RESOURCE.uptime:null,rootBytes,rootFiles,logBytes,schedule:SCHEDULE.map(x=>({...x})),canRestart:cfg.mode==='ptero',mode:cfg.mode};
+}
+async function serverFileList(dir){const r=await ptCall('GET','/files/list?directory='+encodeURIComponent(dir)),j=await r.json();return(j.data||[]).map(x=>x.attributes).filter(Boolean)}
+async function serverPlugins(){
+  if(cfg.mode!=='ptero'||!configured())return{supported:false,items:[],note:'Список файлов доступен только после настройки API панели хостинга.'};
+  let files;try{files=await serverFileList('/plugins')}catch(e){return{supported:false,items:[],note:'Не удалось получить список файлов: '+String(e.message||e).slice(0,120)}}
+  const items=files.filter(x=>x.is_file&&/\.jar$/i.test(x.name)).map(x=>{const m=x.name.match(/(?:[-_])([0-9]+(?:\.[0-9A-Za-z-]+)+)(?=\.jar$)/i);return{name:x.name,version:m?m[1]:'—',size:x.size!==null&&x.size!==undefined&&Number.isFinite(Number(x.size))?Number(x.size):null,modified:x.modified_at||'',state:'Файл найден · активность не проверялась'}}).sort((a,b)=>a.name.localeCompare(b.name));
+  return{supported:true,items,note:'Версия берётся из имени JAR, а наличие файла не гарантирует, что плагин успешно загрузился.'};
+}
+async function serverWorlds(){
+  if(cfg.mode!=='ptero'||!configured())return{supported:false,items:[],note:'Список папок миров доступен только после настройки API панели хостинга.'};
+  let rows;try{rows=await serverFileList('/')}catch(e){return{supported:false,items:[],note:'Не удалось получить список папок: '+String(e.message||e).slice(0,120)}}
+  const known=new Set(['plugins','logs','config','mods','libraries','versions','crash-reports','cache','resourcepacks','datapacks']);
+  const items=rows.filter(x=>!x.is_file&&(/^(world|world_[a-z0-9_-]+)$/i.test(x.name)||!known.has(x.name.toLowerCase())&&/world/i.test(x.name))).map(x=>({name:x.name,size:null,modified:x.modified_at||'',info:/nether/i.test(x.name)?'Папка мира · вероятно Нижний мир':/end/i.test(x.name)?'Папка мира · вероятно Край':'Папка мира'}));
+  return{supported:true,items,note:'Показаны папки из корня; общий размер папок и список загруженных миров API не сообщает.'};
+}
+async function serverLogs(level='all'){
+  let text='',file='logs/latest.log';
+  try{
+    if(cfg.mode==='ptero'){const r=await ptCall('GET','/files/contents?file='+encodeURIComponent('/'+file)),buf=Buffer.from(await r.arrayBuffer());text=buf.subarray(Math.max(0,buf.length-1024*1024)).toString('utf8')}
+    else{const rel=adminAgent.status(true).config.logPath||file,abs=path.resolve(DIR,rel);if(abs!==DIR&&!abs.startsWith(DIR+path.sep))throw E(400,'Путь к логу выходит за папку проекта');file=rel;const st=fs.statSync(abs);text=fs.readFileSync(abs,'utf8').slice(-1024*1024)}
+  }catch(e){return{file,items:[],note:'Не удалось прочитать latest.log: '+String(e.message||e).slice(0,140)}}
+  const re={error:/\b(ERROR|SEVERE|FATAL|Exception|Caused by:)\b/i,warn:/\b(WARN|WARNING)\b/i,info:/\b(INFO|joined the game|left the game)\b/i};let items=text.split(/\r?\n/).filter(Boolean);if(re[level])items=items.filter(x=>re[level].test(x));return{file,items:items.slice(-250).reverse(),note:''};
+}
 async function adminRoute(name,b,req){
   if(!adminAgent)throw E(503,'Модуль автоадмина не загружен');
   const u=adminSession(req,b||{}),owner=u.role==='owner',method=req.method;
@@ -665,6 +726,11 @@ async function adminRoute(name,b,req){
       if(name==='autoreplies')return{items:adminAgent.getReplies()};
       if(name==='events')return{items:adminAgent.getEvents()};
       if(name==='dashboard')return{status:adminAgent.status(owner),log:adminAgent.getLog(80),anomalies:adminAgent.getAnomalies(60),rules:adminAgent.getRules(),autoreplies:adminAgent.getReplies(),events:adminAgent.getEvents()};
+      if(name==='server/overview')return await serverOverview();
+      if(name==='server/plugins')return await serverPlugins();
+      if(name==='server/worlds')return await serverWorlds();
+      if(name==='server/logs')return await serverLogs(new URL(req.url,'http://localhost').searchParams.get('level')||'all');
+      if(name==='site/content')return{content:PUBLIC_CONTENT,events:PUBLIC_EVENTS.slice(-100).reverse()};
       throw E(404,'Нет такого маршрута автоадмина');
     }
     if(method!=='POST')throw E(405,'Метод не поддерживается');
@@ -672,10 +738,27 @@ async function adminRoute(name,b,req){
     if(name==='rules/reload'){requireOwner();const r=adminAgent.reloadRules();audit(u,'автоадмин: перечитаны правила ('+r.count+')',req);return r}
     if(name==='event'){requireOwner();const r=await adminAgent.runEvent(b.id,u.name);audit(u,'автоадмин: ивент '+String(b.id||''),req);return r}
     if(name==='config'){requireOwner();const r=adminAgent.updateConfig(b);audit(u,'автоадмин: настройки обновлены',req);return r}
+    if(name==='server/schedule/save'){requireOwner();const job=scheduleSave(b);audit(u,'расписание: '+job.name+' '+job.time+' ('+job.action+')',req);return{job,items:SCHEDULE}}
+    if(name==='server/schedule/delete'){requireOwner();SCHEDULE=SCHEDULE.filter(x=>x.id!==String(b.id||''));W('scheduler.json',SCHEDULE);audit(u,'расписание: задача удалена '+String(b.id||''),req);return{items:SCHEDULE}}
+    if(name==='site/content/save'){requireOwner();const server=b.server&&typeof b.server==='object'?b.server:{};PUBLIC_CONTENT.server={build:String(server.build||'').replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,80),summary:String(server.summary||'').replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,500),features:(Array.isArray(server.features)?server.features:[]).map(x=>String(x).replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,100)).filter(Boolean).slice(0,30)};W('public_content.json',PUBLIC_CONTENT);audit(u,'сайт: данные сборки обновлены',req);return{content:PUBLIC_CONTENT}}
+    if(name==='site/news/save'){requireOwner();const id=String(b.id||'').trim(),title=String(b.title||'').replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,100),text=String(b.text||'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim().slice(0,1000),type=['news','event'].includes(b.type)?b.type:'news',date=String(b.date||'').trim().slice(0,30);if(title.length<2||text.length<2)throw E(400,'Заполните заголовок и описание новости');if(date&&(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))))throw E(400,'Некорректная дата');const rec={id:id||crypto.randomBytes(6).toString('hex'),title,text,type,date,enabled:b.enabled===true,updatedAt:Date.now()};const old=PUBLIC_CONTENT.news.find(x=>x.id===id);if(!old&&PUBLIC_CONTENT.news.length>=100)throw E(400,'Лимит публикаций — 100');PUBLIC_CONTENT.news=PUBLIC_CONTENT.news.filter(x=>x.id!==rec.id).concat(rec).sort((a,b)=>(b.date||'').localeCompare(a.date||''));W('public_content.json',PUBLIC_CONTENT);audit(u,'сайт: '+type+' «'+title+'» обновлена',req);return{items:PUBLIC_CONTENT.news}}
+    if(name==='site/news/delete'){requireOwner();PUBLIC_CONTENT.news=PUBLIC_CONTENT.news.filter(x=>x.id!==String(b.id||''));W('public_content.json',PUBLIC_CONTENT);audit(u,'сайт: публикация удалена '+String(b.id||''),req);return{items:PUBLIC_CONTENT.news}}
     throw E(404,'Нет такого маршрута автоадмина');
   }catch(e){if(e.code)throw e;throw E(400,String(e.message||e).slice(0,240))}
 }
+function publicDashboard(){
+  const status=serverStatusValue(),resourceFresh=RESOURCE.updatedAt&&Date.now()-RESOURCE.updatedAt<30000,serverConnected=cfg.mode==='ptero'?PT.connected:R.connected;
+  const leaderboard=Object.entries(KP).map(([name,v])=>({name,firstSeen:+v.first||0,lastSeen:+v.last||0,joins:Math.max(0,+v.joins||0)})).sort((a,b)=>b.joins-a.joins||a.firstSeen-b.firstSeen).slice(0,10);
+  const news=(PUBLIC_CONTENT.news||[]).filter(x=>x.enabled).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12);
+  return{server:{status,mode:cfg.mode,online:serverConnected&&P.lastPollAt?P.names.length:null,max:P.max||null,players:P.names.slice().sort((a,b)=>a.localeCompare(b)),lastUpdated:P.lastPollAt||PT.since||R.since||0,latency:P.lat.length?Math.round(P.lat.reduce((a,b)=>a+b,0)/P.lat.length):null,tps:TPS.updatedAt&&Date.now()-TPS.updatedAt<180000?TPS.one:null,cpu:cfg.mode==='ptero'&&resourceFresh?RESOURCE.cpuAbsolute:null,ramBytes:cfg.mode==='ptero'&&resourceFresh?RESOURCE.memoryBytes:null,uptime:cfg.mode==='ptero'&&resourceFresh?RESOURCE.uptime:null},leaderboard,news,events:PUBLIC_EVENTS.slice(-30).reverse(),build:PUBLIC_CONTENT.server||{build:'',summary:'',features:[]},playerCount:Object.keys(KP).length};
+}
+function publicRoute(name,b,req){
+  if(req.method==='GET'&&name==='dashboard'){shopRate(req,'public-dashboard',120);publicSeenAt=Date.now();const connected=cfg.mode==='ptero'?PT.connected:R.connected;if(connected&&Date.now()-lastTpsQuery>60000){lastTpsQuery=Date.now();if(cfg.mode==='ptero')runCmd('tps').catch(()=>{});else rcon('tps').then(x=>captureTps(noColor(x))).catch(()=>{})}if(cfg.mode==='rcon'&&R.connected&&Date.now()-publicPollAt>15000){publicPollAt=Date.now();poll(true)}return publicDashboard()}
+  if(req.method==='POST'&&name==='player'){shopRate(req,'public-profile',60);const player=String(b.player||'').trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(player))throw E(400,'Некорректный ник');const key=Object.keys(KP).find(x=>x.toLowerCase()===player.toLowerCase());if(!key)throw E(404,'Профиль пока не найден: игрок должен зайти на сервер');const v=KP[key];return{player:key,online:isOn(key),firstSeen:+v.first||0,lastSeen:+v.last||0,joins:Math.max(0,+v.joins||0),recentEvents:PUBLIC_EVENTS.filter(x=>x.player.toLowerCase()===key.toLowerCase()).slice(-20).reverse()}}
+  throw E(404,'Нет такого маршрута сайта');
+}
 function shopViewer(req,b){
+
   const auth=String(req.headers.authorization||'').match(/^Bearer\s+([a-f0-9]{32,80})$/i),token=auth?auth[1]:String(b&&b.token||'');
   const s=sess.get(token);if(!s||s.exp<Date.now())throw E(401,'Сессия истекла. Войдите снова.');
   const u=users.find(x=>x.name===s.name);if(!u){sess.delete(token);throw E(401,'Учётная запись удалена')}
@@ -727,16 +810,16 @@ function shopRoute(name,b,req){
 }
 
 /* ---- HTTP ---- */
-const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png'],'/images/elytrum-hero.jpg':['public/images/elytrum-hero.jpg','image/jpeg'],'/images/elytrum-village.jpg':['public/images/elytrum-village.jpg','image/jpeg'],'/images/elytrum-cavern.jpg':['public/images/elytrum-cavern.jpg','image/jpeg'],'/images/elytrum-forest.jpg':['public/images/elytrum-forest.jpg','image/jpeg'],'/images/elytrum-harbor.jpg':['public/images/elytrum-harbor.jpg','image/jpeg'],'/images/elytrum-peaks.jpg':['public/images/elytrum-peaks.jpg','image/jpeg'],'/images/elytrum-garden.jpg':['public/images/elytrum-garden.jpg','image/jpeg'],'/images/elytrum-ruins.jpg':['public/images/elytrum-ruins.jpg','image/jpeg'],'/shop.js':['public/shop.js','text/javascript; charset=utf-8']};
+const files={'/':['index.html','text/html; charset=utf-8'],'/panel':['index.html','text/html; charset=utf-8'],'/panel/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/icon.png':['icon.png','image/png'],'/images/elytrum-hero.jpg':['public/images/elytrum-hero.jpg','image/jpeg'],'/images/elytrum-village.jpg':['public/images/elytrum-village.jpg','image/jpeg'],'/images/elytrum-cavern.jpg':['public/images/elytrum-cavern.jpg','image/jpeg'],'/images/elytrum-forest.jpg':['public/images/elytrum-forest.jpg','image/jpeg'],'/images/elytrum-harbor.jpg':['public/images/elytrum-harbor.jpg','image/jpeg'],'/images/elytrum-peaks.jpg':['public/images/elytrum-peaks.jpg','image/jpeg'],'/images/elytrum-garden.jpg':['public/images/elytrum-garden.jpg','image/jpeg'],'/images/elytrum-ruins.jpg':['public/images/elytrum-ruins.jpg','image/jpeg'],'/images/rank-elytrum.svg':['public/images/rank-elytrum.svg','image/svg+xml; charset=utf-8'],'/images/rank-sponsor.svg':['public/images/rank-sponsor.svg','image/svg+xml; charset=utf-8'],'/images/rank-divine.svg':['public/images/rank-divine.svg','image/svg+xml; charset=utf-8'],'/images/rank-legend.svg':['public/images/rank-legend.svg','image/svg+xml; charset=utf-8'],'/images/rank-platinum.svg':['public/images/rank-platinum.svg','image/svg+xml; charset=utf-8'],'/images/rank-ultra.svg':['public/images/rank-ultra.svg','image/svg+xml; charset=utf-8'],'/images/rank-deluxe.svg':['public/images/rank-deluxe.svg','image/svg+xml; charset=utf-8'],'/images/rank-chorus.svg':['public/images/rank-chorus.svg','image/svg+xml; charset=utf-8'],'/images/rank-elytrik.svg':['public/images/rank-elytrik.svg','image/svg+xml; charset=utf-8'],'/shop.js':['public/shop.js','text/javascript; charset=utf-8']};
 const hdr={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Resource-Policy':'same-origin',
   'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
   if(url.startsWith('/api/')){
-    const isAdmin=url.startsWith('/api/admin/'),isShop=url.startsWith('/api/shop/');
-    const respond=async(p,b)=>{try{const j=isAdmin?await adminRoute(url.slice('/api/admin/'.length),b,req):isShop?await shopRoute(url.slice('/api/shop/'.length),b,req):await route(p,b,req);res.writeHead(200,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify(j))}catch(e){if(!res.headersSent){res.writeHead(e.code||500,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify({error:e.code?e.message:'Внутренняя ошибка'}))}if(!e.code)console.error(e)}};
-    if((isAdmin||isShop)&&req.method==='GET'){respond('',{});return}
-    if(req.method!=='POST'){res.writeHead(405,{...hdr,'Allow':(isAdmin||isShop)?'GET, POST':'POST'});return res.end(JSON.stringify({error:'Метод не поддерживается'}))}
+    const isAdmin=url.startsWith('/api/admin/'),isShop=url.startsWith('/api/shop/'),isPublic=url.startsWith('/api/public/');
+    const respond=async(p,b)=>{try{const j=isAdmin?await adminRoute(url.slice('/api/admin/'.length),b,req):isShop?await shopRoute(url.slice('/api/shop/'.length),b,req):isPublic?await publicRoute(url.slice('/api/public/'.length),b,req):await route(p,b,req);res.writeHead(200,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify(j))}catch(e){if(!res.headersSent){res.writeHead(e.code||500,{...hdr,'Cache-Control':'no-store','Content-Type':'application/json'});res.end(JSON.stringify({error:e.code?e.message:'Внутренняя ошибка'}))}if(!e.code)console.error(e)}};
+    if((isAdmin||isShop||isPublic)&&req.method==='GET'){respond('',{});return}
+    if(req.method!=='POST'){res.writeHead(405,{...hdr,'Allow':(isAdmin||isShop||isPublic)?'GET, POST':'POST'});return res.end(JSON.stringify({error:'Метод не поддерживается'}))}
     let raw='',big=false;const LIM=url==='/api/fwrite'?2.2e6:20000;req.setEncoding('utf8');
     req.on('data',d=>{raw+=d;if(raw.length>LIM){big=true;req.destroy()}});
     req.on('end',async()=>{
